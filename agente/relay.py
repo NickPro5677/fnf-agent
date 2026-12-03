@@ -66,15 +66,76 @@ class Cliente:
         self.v = 1
         self.caps = []
         self.info = {}
+        self._lock = asyncio.Lock()
+        self._cola = None
+        self._tarea_retraso = None
+        self._cerrado = False
+
+    async def _escribir(self, frame):
+        if self._cerrado or self.writer.is_closing():
+            return
+        async with self._lock:
+            if self._cerrado or self.writer.is_closing():
+                return
+            try:
+                self.writer.write(frame)
+                await self.writer.drain()
+            except (ConnectionError, RuntimeError):
+                pass
+
+    def _asegurar_cola(self):
+        if self._cola is None:
+            self._cola = asyncio.Queue()
+        if self._tarea_retraso is None or self._tarea_retraso.done():
+            self._tarea_retraso = asyncio.create_task(self._despachar_retraso())
+
+    async def _despachar_retraso(self):
+        loop = asyncio.get_running_loop()
+        try:
+            while not self._cerrado:
+                cuando, frame, fut = await self._cola.get()
+                falta = cuando - loop.time()
+                if falta > 0:
+                    await asyncio.sleep(falta)
+                if not self._cerrado:
+                    await self._escribir(frame)
+                if fut is not None and not fut.done():
+                    fut.set_result(None)
+        except asyncio.CancelledError:
+            return
+
+    def programar(self, obj, retraso, con_futuro=False):
+        if self._cerrado or self.writer.is_closing():
+            return None
+        frame = armar_frame(TEXTO, json.dumps(obj, separators=(",", ":")).encode())
+        loop = asyncio.get_running_loop()
+        self._asegurar_cola()
+        fut = loop.create_future() if con_futuro else None
+        self._cola.put_nowait((loop.time() + retraso / 1000, frame, fut))
+        return fut
 
     async def enviar(self, obj, retraso=0):
         if retraso:
-            await asyncio.sleep(retraso / 1000)
-        try:
-            self.writer.write(armar_frame(TEXTO, json.dumps(obj, separators=(",", ":")).encode()))
-            await self.writer.drain()
-        except (ConnectionError, RuntimeError):
-            pass
+            fut = self.programar(obj, retraso, con_futuro=True)
+            if fut is not None:
+                await fut
+            return
+        frame = armar_frame(TEXTO, json.dumps(obj, separators=(",", ":")).encode())
+        await self._escribir(frame)
+
+    def cerrar(self):
+        self._cerrado = True
+        if self._tarea_retraso and not self._tarea_retraso.done():
+            self._tarea_retraso.cancel()
+        self._tarea_retraso = None
+        if self._cola is not None:
+            while not self._cola.empty():
+                try:
+                    _, _, fut = self._cola.get_nowait()
+                    if fut is not None and not fut.done():
+                        fut.set_result(None)
+                except asyncio.QueueEmpty:
+                    break
 
 
 class Relay:
@@ -145,6 +206,7 @@ class Relay:
         except (asyncio.IncompleteReadError, ConnectionError, ValueError):
             pass
         finally:
+            c.cerrar()
             self.clientes.discard(c)
             if c.rol:
                 self.log(f"[relay] sale {c.rol} '{c.nombre}'")
@@ -169,7 +231,7 @@ class Relay:
             if op == CERRAR:
                 return
             if op == PING:
-                c.writer.write(armar_frame(PONG, datos))
+                await c._escribir(armar_frame(PONG, datos))
                 continue
             if op != TEXTO:
                 continue
@@ -181,8 +243,7 @@ class Relay:
             if not isinstance(msg, dict):
                 continue
             if await self._mensaje(c, msg) == "cerrar":
-                c.writer.write(armar_frame(CERRAR, (4001).to_bytes(2, "big") + b"token"))
-                await c.writer.drain()
+                await c._escribir(armar_frame(CERRAR, (4001).to_bytes(2, "big") + b"token"))
                 return
 
     def _token_ok(self, dado):
@@ -222,26 +283,25 @@ class Relay:
                 await self.avisar()
                 return None
             if tipo == "pong" and "to_id" in msg:
-                destino = [x for x in self.clientes if x.id == msg["to_id"]]
-            else:
-                destino = [x for x in self.clientes if x.rol in ("agent", "spectator")]
-                if tipo in ("ping",):
-                    msg["from_id"] = c.id
-                    destino = [x for x in destino if x.rol == "agent"]
-        elif c.rol == "agent" and tipo in DEL_AGENTE:
-            msg["from"] = c.nombre
-            if tipo == "pong" and "to_id" in msg:
-                destino = [x for x in self.clientes if x.id == msg["to_id"]]
+                destino = [x for x in self.clientes if x.id == msg["to_id"] or x.rol == "spectator"]
             else:
                 if tipo == "ping":
                     msg["from_id"] = c.id
-                destino = [x for x in self.clientes if x.rol == "game" or (x.rol == "spectator" and tipo != "ping")]
+                destino = [x for x in self.clientes if x.rol in ("agent", "spectator")]
+        elif c.rol == "agent" and tipo in DEL_AGENTE:
+            msg["from"] = c.nombre
+            if tipo == "pong" and "to_id" in msg:
+                destino = [x for x in self.clientes if x.id == msg["to_id"] or x.rol == "spectator"]
+            else:
+                if tipo == "ping":
+                    msg["from_id"] = c.id
+                destino = [x for x in self.clientes if x.rol in ("game", "spectator")]
         else:
             await c.enviar({"type": "error", "error": "no_permitido", "detail": f"{c.rol} no puede enviar '{tipo}'"})
             return None
         for x in destino:
             if self.retraso:
-                asyncio.ensure_future(x.enviar(msg, self.retraso))
+                x.programar(msg, self.retraso)
             else:
                 await x.enviar(msg)
         return None

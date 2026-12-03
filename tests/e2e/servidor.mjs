@@ -27,11 +27,47 @@ export const TOKEN = "e2e-" + Math.random().toString(36).slice(2, 10);
 const HOME = fs.mkdtempSync(path.join(os.tmpdir(), "fnf-e2e-"));
 const ENV = { ...process.env, HOME, FNF_TOKEN: TOKEN };
 
-export async function arrancarRelay(puerto, { retraso = 0 } = {}) {
+export async function arrancarRelay(puerto, { retraso = 0, timeoutMs = 10000 } = {}) {
   const args = [path.join(RAIZ, "agente/relay.py"), "--port", String(puerto), "--token", TOKEN];
   if (retraso) args.push("--retraso", String(retraso));
   const p = spawn("python3", args, { stdio: ["ignore", "pipe", "inherit"], env: ENV });
-  await new Promise((ok) => p.stdout.on("data", (d) => String(d).includes("listo") && ok()));
+  await new Promise((ok, mal) => {
+    let salida = "";
+    let terminado = false;
+    const limpiar = () => {
+      clearTimeout(timer);
+      p.stdout.off("data", onData);
+      p.off("error", onError);
+      p.off("exit", onExit);
+    };
+    const resolver = () => {
+      if (terminado) return;
+      terminado = true;
+      limpiar();
+      ok();
+    };
+    const fallar = (err) => {
+      if (terminado) return;
+      terminado = true;
+      limpiar();
+      mal(err);
+    };
+    const onData = (d) => {
+      salida += String(d);
+      if (salida.includes("listo")) resolver();
+    };
+    const onError = (err) => fallar(new Error(`No pude arrancar relay.py: ${err.message}`));
+    const onExit = (code, signal) => fallar(
+      new Error(`relay.py terminó antes de estar listo (código ${code ?? "null"}, señal ${signal ?? "null"})`),
+    );
+    const timer = setTimeout(() => {
+      try { p.kill("SIGTERM"); } catch { /* ok */ }
+      fallar(new Error(`relay.py no respondió "listo" en ${timeoutMs} ms (puerto ${puerto})`));
+    }, timeoutMs);
+    p.stdout.on("data", onData);
+    p.once("error", onError);
+    p.once("exit", onExit);
+  });
   return p;
 }
 

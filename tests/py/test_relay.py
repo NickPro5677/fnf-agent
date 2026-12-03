@@ -174,3 +174,77 @@ def test_espectador_ve_todo_pero_no_puede_tocar(relay):
         esperar(juego, "key", timeout=0.4, cumple=lambda m: m.get("from") == "público")
     for ws in (juego, agente, mira):
         ws.cerrar()
+
+
+def test_espectador_recibe_ping_y_pong_de_juego_y_agente(relay):
+    juego = ClienteWS(relay)
+    juego.enviar({"type": "hello", "role": "game", "name": "navegador", "token": TOKEN, "v": 2})
+    esperar(juego, "welcome")
+    agente = ClienteWS(relay)
+    agente.enviar({"type": "hello", "role": "agent", "name": "bot-a", "token": TOKEN, "v": 2})
+    esperar(agente, "welcome")
+    mira = ClienteWS(relay)
+    mira.enviar({"type": "hello", "role": "spectator", "name": "bench", "token": TOKEN, "v": 2})
+    esperar(mira, "welcome")
+
+    # 1) Agente -> Juego (ping) y Juego -> Agente (pong con to_id)
+    agente.enviar({"type": "ping", "id": "a1", "sent": 10})
+    ping_en_juego = esperar(juego, "ping", cumple=lambda m: m.get("id") == "a1")
+    ping_en_mira = esperar(mira, "ping", cumple=lambda m: m.get("id") == "a1")
+    assert ping_en_mira["from"] == "bot-a"
+    assert ping_en_mira["from_id"] == ping_en_juego["from_id"]
+
+    juego.enviar({"type": "pong", "id": "a1", "sent": 10, "t": 500, "to_id": ping_en_juego["from_id"]})
+    pong_en_agente = esperar(agente, "pong", cumple=lambda m: m.get("id") == "a1")
+    pong_en_mira = esperar(mira, "pong", cumple=lambda m: m.get("id") == "a1")
+    assert pong_en_agente["t"] == 500
+    assert pong_en_mira["t"] == 500
+    assert pong_en_mira["to_id"] == ping_en_juego["from_id"]
+    assert "from" not in pong_en_mira
+
+    # 2) Juego -> Agente (ping) y Agente -> Juego (pong con to_id)
+    juego.enviar({"type": "ping", "id": "g1", "sent": 20})
+    ping_en_agente = esperar(agente, "ping", cumple=lambda m: m.get("id") == "g1")
+    ping_g_en_mira = esperar(mira, "ping", cumple=lambda m: m.get("id") == "g1")
+    assert "from" not in ping_g_en_mira
+    assert ping_g_en_mira["from_id"] == ping_en_agente["from_id"]
+
+    agente.enviar({"type": "pong", "id": "g1", "sent": 20, "to_id": ping_en_agente["from_id"]})
+    pong_en_juego = esperar(juego, "pong", cumple=lambda m: m.get("id") == "g1")
+    pong_a_en_mira = esperar(mira, "pong", cumple=lambda m: m.get("id") == "g1")
+    assert pong_en_juego["from"] == "bot-a"
+    assert pong_a_en_mira["from"] == "bot-a"
+    assert pong_a_en_mira["to_id"] == ping_en_agente["from_id"]
+
+    for ws in (juego, agente, mira):
+        ws.cerrar()
+
+
+def test_retraso_conserva_orden_bajo_rafaga_concurrente_y_desconexion(relay_lento):
+    juego = ClienteWS(relay_lento)
+    juego.enviar({"type": "hello", "role": "game", "name": "navegador", "token": TOKEN, "v": 2})
+    esperar(juego, "welcome")
+    agente = ClienteWS(relay_lento)
+    agente.enviar({"type": "hello", "role": "agent", "name": "rafaga", "token": TOKEN, "v": 2})
+    esperar(agente, "welcome")
+    esperar(juego, "peers", cumple=lambda m: m["agents"] == 1)
+
+    total = 30
+    for i in range(total):
+        juego.enviar({"type": "state", "t": i})
+
+    recibidos = []
+    fin = time.monotonic() + 5
+    while len(recibidos) < total and time.monotonic() < fin:
+        m = agente.recibir(timeout=0.5)
+        if m and m.get("type") == "state":
+            recibidos.append(m["t"])
+
+    assert recibidos == list(range(total))
+
+    # Envío adicional seguido de desconexión inmediata del receptor: no debe colgar ni fallar
+    for i in range(10):
+        juego.enviar({"type": "state", "t": 100 + i})
+    agente.cerrar()
+    assert esperar(juego, "peers", timeout=2, cumple=lambda m: m["agents"] == 0)["agents"] == 0
+    juego.cerrar()

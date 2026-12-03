@@ -1,5 +1,6 @@
 // Modo B: HTTP + relay + agente + Playwright (cliente game real).
 import fs from "node:fs";
+import net from "node:net";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -38,8 +39,16 @@ export function resolverAgente({ agent, agentScript } = {}) {
   return { scriptPath, name: key, v: p.v ?? 2 };
 }
 
-function puertoAzar() {
-  return 9600 + Math.floor(Math.random() * 1500);
+function puertoLibre() {
+  return new Promise((ok, mal) => {
+    const srv = net.createServer();
+    srv.unref();
+    srv.once("error", mal);
+    srv.listen(0, "127.0.0.1", () => {
+      const { port } = srv.address();
+      srv.close((err) => (err ? mal(err) : ok(port)));
+    });
+  });
 }
 
 function arrancarAgenteLibre(scriptPath, puerto) {
@@ -67,7 +76,7 @@ function matar(proc) {
 async function unaPartida(browser, web, {
   scriptPath, agentName, song, difficulty, delayMs, trace, outDir, runIndex, modo,
 }) {
-  const puerto = puertoAzar();
+  const puerto = await puertoLibre();
   let relay, agente, page, spectator;
   const t0 = Date.now();
   const config = {
