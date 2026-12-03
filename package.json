@@ -20,7 +20,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
-    "playwright": "^1.49.0",
+    "playwright": "^1.65.1",
     "axe-core": "^4.10.0"
   },
   "engines": {
