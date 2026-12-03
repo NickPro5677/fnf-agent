@@ -131,6 +131,9 @@ export class JugadorRemoto {
   conectar(ctx) {
     this.ctx = ctx;
     this.cola = [];
+    this.ultimoEnvio = -Infinity;
+    this.ultimoPing = -Infinity;
+    this.pings.clear();
     this.enviar(mensajeChart(ctx.juego, ctx.cancion));
     this.enviar(this.estado());
     this.log(`▶ Empieza "${ctx.cancion}": chart enviado (${ctx.juego.jugables.length} notas)`);

@@ -63,3 +63,43 @@ test("JugadorRemoto con un WebSocket falso: un agente que reacciona al state gan
   assert.equal(resumen.resultado, "victoria");
   assert.equal(resumen.juicios.miss, 0);
 });
+
+test("JugadorRemoto reinicia temporizadores al repetir canción sobre la misma instancia", async () => {
+  const enviados = [];
+  class WSFalso {
+    constructor() { this.readyState = 1; setTimeout(() => { this.onopen?.(); }, 0); }
+    send(txt) {
+      const m = JSON.parse(txt);
+      enviados.push(m);
+      if (m.type === "hello") setTimeout(() => this.onmessage({ data: JSON.stringify({ type: "welcome", agents: 1 }) }), 0);
+      if (m.type === "state") {
+        this.down ??= [0, 0, 0, 0];
+        m.lanes.forEach((dt, lane) => {
+          if (dt !== null && dt <= 10 && !this.down[lane]) { this.down[lane] = 1; this.onmessage({ data: JSON.stringify({ type: "key", lane, down: true, why: "llega" }) }); }
+          else if (this.down[lane] && m.holds[lane] === null && (dt === null || dt > 10)) { this.down[lane] = 0; this.onmessage({ data: JSON.stringify({ type: "key", lane, down: false }) }); }
+        });
+      }
+    }
+    close() {}
+  }
+
+  const remoto = new JugadorRemoto({ WS: WSFalso, hz: 30, modo: "v2" });
+  await remoto.abrir();
+  const c = leerChart(leerJSON("web/canciones/primer-paso.json"), "easy");
+
+  const r1 = simular(c, remoto).resumen;
+  assert.equal(r1.resultado, "victoria");
+  const indiceInicioSegunda = enviados.length;
+
+  remoto.desconectar();
+  const r2 = simular(c, remoto).resumen;
+  assert.equal(r2.resultado, "victoria");
+  assert.equal(r2.juicios.miss, 0);
+
+  const segunda = enviados.slice(indiceInicioSegunda);
+  const statesSegunda = segunda.filter((m) => m.type === "state");
+  const pingsSegunda = segunda.filter((m) => m.type === "ping");
+  assert.ok(statesSegunda.length > 10, `esperaba múltiples state en la 2ª partida, llegaron ${statesSegunda.length}`);
+  assert.ok(pingsSegunda.length >= 2, `esperaba pings en la 2ª partida, llegaron ${pingsSegunda.length}`);
+  assert.ok(pingsSegunda[0].sent < 0, `el primer ping de la 2ª partida debe salir desde t < 0, fue ${pingsSegunda[0].sent}`);
+});
