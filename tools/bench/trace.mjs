@@ -2,20 +2,32 @@
 import fs from "node:fs";
 import path from "node:path";
 
+function origenMensaje(msg) {
+  const tipo = msg.type;
+  if (tipo === "welcome" || tipo === "peers" || tipo === "error") return "relay";
+  if (msg.from === "relay") return "relay";
+  if (tipo === "key" || tipo === "think") return "agent";
+  if (tipo === "chart" || tipo === "state" || tipo === "judgement" || tipo === "result" || tipo === "config") return "game";
+  if (tipo === "ping" || tipo === "pong") {
+    return msg.from ? "agent" : "game";
+  }
+  return msg.from ? "agent" : "game";
+}
+
 /**
  * Conecta un spectator al relay y registra mensajes.
- * @returns {{ close: () => void, events: object[], offsets: number[], rttSamples: number[], writeJsonl: (file) => void }}
+ * @returns {{ listo: Promise<void>, close: () => void, events: object[], offsets: number[], rttSamples: number[], writeJsonl: (file) => void }}
  */
 export function conectarSpectator(url, token, { name = "fnf-bench" } = {}) {
   const events = [];
   const offsets = [];
   const rttSamples = [];
   const t0 = Date.now();
-  const pendingPing = new Map(); // id → tWall
+  const pendingPing = new Map(); // clave ("<origen>:<from_id>:<id>") → tWall
 
   const ws = new WebSocket(url);
   let abierto = false;
-  let cerrarPedido = false;
+  let resuelto = false;
 
   const push = (dir, msg, extra = {}) => {
     const tSong = msg?.t ?? msg?.at ?? null;
@@ -23,7 +35,21 @@ export function conectarSpectator(url, token, { name = "fnf-bench" } = {}) {
   };
 
   const listo = new Promise((ok, fail) => {
-    const timer = setTimeout(() => fail(new Error("spectator: timeout al conectar")), 15000);
+    const resolver = () => {
+      if (!resuelto) {
+        resuelto = true;
+        clearTimeout(timer);
+        ok();
+      }
+    };
+    const rechazar = (err) => {
+      if (!resuelto) {
+        resuelto = true;
+        clearTimeout(timer);
+        fail(err);
+      }
+    };
+    const timer = setTimeout(() => rechazar(new Error("spectator: timeout al conectar")), 15000);
     ws.addEventListener("open", () => {
       abierto = true;
       ws.send(JSON.stringify({
@@ -34,19 +60,17 @@ export function conectarSpectator(url, token, { name = "fnf-bench" } = {}) {
       let msg;
       try { msg = JSON.parse(String(ev.data)); } catch { return; }
       const tipo = msg.type;
+      const dir = origenMensaje(msg);
       if (tipo === "welcome") {
-        clearTimeout(timer);
-        push("in", msg);
-        ok();
+        push(dir, msg);
+        resolver();
         return;
       }
       if (tipo === "error") {
-        push("in", msg);
-        if (!abierto) { clearTimeout(timer); fail(new Error(`spectator: ${msg.error || "error"}`)); }
+        push(dir, msg);
+        if (!resuelto) rechazar(new Error(`spectator: ${msg.error || "error"}`));
         return;
       }
-      // Dirección aproximada: mensajes del juego vs del agente.
-      const dir = (tipo === "key" || tipo === "think" || tipo === "pong") ? "in" : "in";
       push(dir, msg);
 
       if (tipo === "judgement" && msg.offset != null) {
@@ -58,19 +82,36 @@ export function conectarSpectator(url, token, { name = "fnf-bench" } = {}) {
           juicio: { kind: msg.kind, offset: msg.offset, lane: msg.lane, note: msg.note },
         });
       }
-      if (tipo === "ping" && msg.id != null) {
-        pendingPing.set(msg.id, Date.now());
+      if (tipo === "ping" && msg.id != null && (dir === "game" || dir === "agent")) {
+        const clave = `${dir}:${msg.from_id ?? ""}:${msg.id}`;
+        pendingPing.set(clave, Date.now());
       }
-      if (tipo === "pong" && msg.id != null && pendingPing.has(msg.id)) {
-        const sent = pendingPing.get(msg.id);
-        pendingPing.delete(msg.id);
-        rttSamples.push(Date.now() - sent);
+      if (tipo === "pong" && msg.id != null && (dir === "game" || dir === "agent")) {
+        const origenPing = dir === "game" ? "agent" : "game";
+        let clave = `${origenPing}:${msg.to_id ?? ""}:${msg.id}`;
+        if (!pendingPing.has(clave) && msg.to_id == null) {
+          const sufijo = `:${msg.id}`;
+          for (const k of pendingPing.keys()) {
+            if (k.startsWith(`${origenPing}:`) && k.endsWith(sufijo)) {
+              clave = k;
+              break;
+            }
+          }
+        }
+        if (pendingPing.has(clave)) {
+          const sent = pendingPing.get(clave);
+          pendingPing.delete(clave);
+          rttSamples.push(Date.now() - sent);
+        }
       }
     });
     ws.addEventListener("error", () => {
-      if (!abierto) { clearTimeout(timer); fail(new Error("spectator: error de red")); }
+      if (!resuelto) rechazar(new Error("spectator: error de red"));
     });
-    ws.addEventListener("close", () => { abierto = false; });
+    ws.addEventListener("close", (ev) => {
+      abierto = false;
+      if (!resuelto) rechazar(new Error(`spectator: conexión cerrada (${ev.code})`));
+    });
   });
 
   return {
@@ -79,8 +120,7 @@ export function conectarSpectator(url, token, { name = "fnf-bench" } = {}) {
     offsets,
     rttSamples,
     close() {
-      cerrarPedido = true;
-      try { ws.close(); } catch { /* ok */ }
+      try { if (abierto || ws.readyState === 0) ws.close(); } catch { /* ok */ }
     },
     writeJsonl(file) {
       fs.mkdirSync(path.dirname(file), { recursive: true });

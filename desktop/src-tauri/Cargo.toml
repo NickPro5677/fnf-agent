@@ -1,6 +1,6 @@
 [package]
 name = "fnf-agent-desktop"
-version = "4.1.0"
+version = "4.2.0"
 description = "Cápsula de escritorio FNF-Agent: sirve web/ y arranca el relay local"
 authors = ["FNF-Agent contributors"]
 edition = "2021"

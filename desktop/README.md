@@ -7,7 +7,7 @@ App de un clic que **sirve `web/`** en `http://127.0.0.1:<puerto>` y arranca el 
 ## Qué hace (MVP)
 
 1. Mini HTTP en Rust → sirve el juego (Origin válido para el relay).
-2. Spawnea `python3 -u agente/relay.py --host 127.0.0.1 --port … --token …`.
+2. Spawnea `python3 -u agente/relay.py --host 127.0.0.1 --port …` pasando el token por la variable de entorno `FNF_TOKEN` (sin exponerlo en `argv`).
 3. Abre el WebView en `http://127.0.0.1:…/?fnf_token=…&fnf_port=…&fnf_host=ws://127.0.0.1&jugador=remoto`.
 4. Al cerrar la ventana, mata el relay y libera puertos.
 

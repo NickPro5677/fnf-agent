@@ -204,6 +204,36 @@ fn responder(web_root: &Path, request: tiny_http::Request) -> Result<(), String>
     Ok(())
 }
 
+fn comando_relay(py: &str, relay: &Path, agente_dir: &Path, port: u16, token: &str) -> Command {
+    let mut cmd = Command::new(py);
+    cmd.arg("-u")
+        .arg(relay)
+        .arg("--host")
+        .arg("127.0.0.1")
+        .arg("--port")
+        .arg(port.to_string())
+        .current_dir(agente_dir)
+        .env("PYTHONUNBUFFERED", "1")
+        .env("FNF_TOKEN", token)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    cmd
+}
+
+fn redactar_token(linea: &str, token: &str) -> String {
+    if token.is_empty() {
+        linea.to_string()
+    } else {
+        linea.replace(token, "[oculto]")
+    }
+}
+
+fn resumen_arranque(http_port: u16, ws_port: u16) -> String {
+    format!(
+        "[capsula] juego http://127.0.0.1:{http_port}/\n[capsula] relay ws://127.0.0.1:{ws_port}/ (token configurado)"
+    )
+}
+
 fn arrancar_relay(agente_dir: &Path, port: u16, token: &str) -> Result<Child, String> {
     let relay = agente_dir.join("relay.py");
     let py = python_cmd();
@@ -212,19 +242,7 @@ fn arrancar_relay(agente_dir: &Path, port: u16, token: &str) -> Result<Child, St
             "no encuentro Python ({py}). Instálalo o define FNF_PYTHON. MVP: Python del sistema."
         ));
     }
-    let mut child = Command::new(&py)
-        .arg("-u")
-        .arg(&relay)
-        .arg("--host")
-        .arg("127.0.0.1")
-        .arg("--port")
-        .arg(port.to_string())
-        .arg("--token")
-        .arg(token)
-        .current_dir(agente_dir)
-        .env("PYTHONUNBUFFERED", "1")
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
+    let mut child = comando_relay(&py, &relay, agente_dir, port, token)
         .spawn()
         .map_err(|e| format!("no pude arrancar el relay ({py} {}): {e}", relay.display()))?;
 
@@ -233,9 +251,10 @@ fn arrancar_relay(agente_dir: &Path, port: u16, token: &str) -> Result<Child, St
         .take()
         .ok_or_else(|| "sin stdout del relay".to_string())?;
     if let Some(err) = child.stderr.take() {
+        let token_err = token.to_string();
         thread::spawn(move || {
             for line in BufReader::new(err).lines().flatten() {
-                eprintln!("[relay:err] {line}");
+                eprintln!("[relay:err] {}", redactar_token(&line, &token_err));
             }
         });
     }
@@ -250,7 +269,7 @@ fn arrancar_relay(agente_dir: &Path, port: u16, token: &str) -> Result<Child, St
             Ok(0) => break,
             Ok(_) => {
                 let trimmed = line.trim_end();
-                println!("{trimmed}");
+                println!("{}", redactar_token(trimmed, token));
                 if trimmed.contains("[relay] listo") {
                     listo = true;
                     break;
@@ -260,9 +279,10 @@ fn arrancar_relay(agente_dir: &Path, port: u16, token: &str) -> Result<Child, St
         }
     }
     // Seguir volcando stdout en segundo plano (mover el reader).
+    let token_out = token.to_string();
     thread::spawn(move || {
         for line in reader.lines().flatten() {
-            println!("{line}");
+            println!("{}", redactar_token(&line, &token_out));
         }
     });
 
@@ -300,9 +320,7 @@ fn arrancar_capsula(app: &AppHandle) -> Result<Capsule, String> {
     let shutdown = servir_web(web, http_port)?;
     let relay = arrancar_relay(&agente, ws_port, &token)?;
 
-    let game = url_juego(http_port, ws_port, &token);
-    println!("[capsula] juego {game}");
-    println!("[capsula] relay ws://127.0.0.1:{ws_port}/  token {token}");
+    println!("{}", resumen_arranque(http_port, ws_port));
 
     Ok(Capsule {
         http_port,
@@ -449,6 +467,29 @@ mod tests {
         assert!(u.contains("fnf_port=8765"));
         assert!(u.contains("jugador=remoto"));
         assert!(u.starts_with("http://127.0.0.1:8000/"));
+    }
+
+    #[test]
+    fn resumen_y_comando_relay_no_exponen_token() {
+        let token = "secreto-abcd-1234";
+        let resumen = resumen_arranque(8000, 8765);
+        assert!(resumen.contains("http://127.0.0.1:8000/"));
+        assert!(resumen.contains("ws://127.0.0.1:8765/"));
+        assert!(!resumen.contains(token));
+        assert!(!resumen.contains("fnf_token="));
+
+        let redactada = redactar_token("[relay] token: secreto-abcd-1234", token);
+        assert!(!redactada.contains(token));
+        assert!(redactada.contains("[oculto]"));
+
+        let cmd = comando_relay("python3", Path::new("relay.py"), Path::new("."), 8765, token);
+        let args: Vec<_> = cmd.get_args().map(|a| a.to_string_lossy().into_owned()).collect();
+        assert!(!args.iter().any(|a| a == "--token" || a.contains(token)));
+        let envs: Vec<_> = cmd
+            .get_envs()
+            .map(|(k, v)| (k.to_string_lossy().into_owned(), v.map(|x| x.to_string_lossy().into_owned())))
+            .collect();
+        assert!(envs.iter().any(|(k, v)| k == "FNF_TOKEN" && v.as_deref() == Some(token)));
     }
 
     #[test]
