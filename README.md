@@ -145,7 +145,7 @@ Cambios y cómo pasar de la v3: [CHANGELOG.md](CHANGELOG.md).
 
 ## Estado
 
-Activo. La *release* publicada es la [v4.1.0](https://github.com/NickPro5677/fnf-agent/releases/tag/v4.1.0). En `main` ya están, además, la cápsula Tauri 2, el banco de pruebas de agentes y el arreglo de no guardar el token ni el relay cuando la página es pública. Esos cambios aparecen en el CHANGELOG como «Unreleased»: aún no hay una *release* posterior a 4.1.0.
+Activo. La *release* publicada en GitHub sigue siendo la [v4.1.0](https://github.com/NickPro5677/fnf-agent/releases/tag/v4.1.0), mientras la versión `4.2.0` ya está preparada en el código (cápsula Tauri 2 endurecida, banco de pruebas de agentes, mejoras de estabilidad en el relay/MCP/cliente remoto y el arreglo de no guardar el token ni el relay cuando la página es pública; ver [CHANGELOG.md](CHANGELOG.md)).
 
 No hay issues abiertos. Hay una alerta media de Dependabot en `glib` (stack GTK de Tauri 2); de momento no se puede subir de versión con un cambio sencillo.
 

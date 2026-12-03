@@ -2,8 +2,19 @@
 
 ## Unreleased
 
+## 4.2.0 — 2026-12-03
+
+### Seguridad
+- **Cápsula Tauri 2 (`desktop/src-tauri/src/lib.rs`):** el relay recibe el token por la variable de entorno `FNF_TOKEN` en lugar de `--token` en `argv`, los logs de arranque ya no imprimen el token ni `fnf_token=...` en `stdout`, y las líneas reenviadas del relay redactan el secreto.
+- Actualizada la dependencia transitiva `cookie` (`0.18.2` → `0.18.3`) en `desktop/src-tauri/Cargo.lock`.
+
 ### Corregido
-- Un enlace con `?relay=` o `fnf_token` / `fnf_port` / `fnf_host` ya no guarda el relay ni el token en el navegador si la página es pública (GitHub Pages): valen solo en esa visita. Se guardan en `127.0.0.1`/`localhost` (cápsula) o cuando el jugador guarda el formulario. Caché del juego renovada para que el teléfono recargue.
+- Un enlace con `?relay=` o `fnf_token` / `fnf_port` / `fnf_host` ya no guarda el relay ni el token en el navegador si la página es pública (GitHub Pages): valen solo en esa visita. Se guardan en `127.0.0.1`/`localhost` (cápsula) o cuando el jugador guarda el formulario.
+- **`web/jugadores/remoto.js`:** `conectar()` reinicia `ultimoEnvio`, `ultimoPing`, `pings` y `cola` para que repetir canción reutilizando la misma instancia de `JugadorRemoto` vuelva a emitir `state` y `ping` de inmediato desde `t < 0`.
+- **`mcp/fnf-mcp.js`:** gestión limpia de `onclose`/`onerror` (limpia `ws`, rechaza promesas pendientes y evita reconexiones concurrentes duplicadas) y resolución inmediata en `juego_latencia` al recibir `pong` (con timeout de 1500 ms).
+- **`agente/relay.py`:** cola FIFO con `asyncio.Lock` por cliente para evitar llamadas concurrentes a `writer.drain()` y preservar el orden con `--retraso` (limpiando tareas al desconectar), y reenvío de copias de `ping`/`pong` a `spectator` para medir RTT real sin alterar el enrutamiento entre `game` y `agent`.
+- **`tools/bench/trace.mjs`, `tools/bench/run-protocol.mjs` y `tests/e2e/servidor.mjs`:** clasificación clara de `dir` (`relay`/`game`/`agent`), fallo inmediato del spectator ante `error` tras `open` antes de `welcome`, emparejamiento de `rttSamples` sin colisiones de `id` entre juego y agente, puertos efímeros libres del SO (`puertoLibre()`) y detección rápida de fallo/timeout en `arrancarRelay()`.
+- Caché del service worker renovada (`fnf-agent-v4.2.0-1`) para que los teléfonos reciban los cambios.
 
 ### Nuevo
 - **Cápsula Tauri 2** en `desktop/`: sirve `web/` en `http://127.0.0.1`, arranca `agente/relay.py` con token/puerto y abre el WebView con ajustes de IA cableados (`fnf_token` / `fnf_port` / `fnf_host`). Python del sistema para el relay. Ver `desktop/README.md`.
@@ -11,6 +22,7 @@
 - Query params de cápsula leídos en `web/` (`camposDesdeQuery`); el flujo clásico con `python -m http.server` no cambia.
 - **Banco de pruebas de agentes** (`tools/bench/`): CLI `sim` (bots vía `simular()`), `protocol` (relay + agente + Playwright),
   métricas/`summary.json`, `--trace` JSONL, `compare`/`replay`, umbral opcional `--min-sick`. Docs: `tools/bench/README.md`.
+- Configuración de Dependabot (`.github/dependabot.yml`) con actualizaciones semanales para `npm`, `cargo` (`/desktop/src-tauri`) y `github-actions`, y `README.en.md` sincronizado con `README.md`.
 
 ## 4.1.0 — 2026-10-31
 

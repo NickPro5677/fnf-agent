@@ -97,7 +97,7 @@ function conectar() {
 }
 
 const texto = (obj) => ({ content: [{ type: "text", text: typeof obj === "string" ? obj : JSON.stringify(obj) }] });
-const server = new McpServer({ name: "fnf-agent", version: "4.1.0" });
+const server = new McpServer({ name: "fnf-agent", version: "4.2.0" });
 
 server.tool("juego_estado", "Último estado del juego: tiempo, próximas notas, vida, puntos y resultado.", {}, async () => {
   await conectar();

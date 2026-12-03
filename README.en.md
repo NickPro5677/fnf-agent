@@ -131,7 +131,7 @@ Changes and v3 migration notes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Status
 
-Active. The published release is [v4.1.0](https://github.com/NickPro5677/fnf-agent/releases/tag/v4.1.0). `main` also includes the Tauri 2 desktop capsule, the agent test bench, and the fix that avoids saving the token or relay URL in `localStorage` on public pages. Those changes appear under "Unreleased" in [CHANGELOG.md](CHANGELOG.md) — there is no release after 4.1.0 yet.
+Active. The published GitHub release is still [v4.1.0](https://github.com/NickPro5677/fnf-agent/releases/tag/v4.1.0), while `4.2.0` is prepared in the codebase (hardened Tauri 2 desktop capsule, agent test bench, relay/MCP/remote-client stability fixes, and the fix that avoids saving the token or relay URL in `localStorage` on public pages; see [CHANGELOG.md](CHANGELOG.md)).
 
 There are no open issues. There is one moderate Dependabot alert in `glib` (Tauri 2 GTK stack); for now it cannot be bumped with a simple change.
 
