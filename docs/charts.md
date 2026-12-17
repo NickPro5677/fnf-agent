@@ -11,3 +11,5 @@ Formatos que entiende (`web/motor/chart.js`):
 
 Tiempos en ms. Las canciones de demo se generan con `npm run canciones` (`tools/generar_canciones.mjs`).
 No subas charts ni audio con derechos de autor al repositorio.
+
+Para validar un paquete externo (manifest + chart + audio) en Rust, ver [motor-rust.md](motor-rust.md).

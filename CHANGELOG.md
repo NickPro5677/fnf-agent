@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Nuevo
+- **Motor Rust `fnf-motor` (`motor/`):** crate dedicado a sincronización musical y charteo (parsers FNF v2 / clásico·Psych, reloj audio↔chart, juez sick/good/bad/miss) y a validar paquetes de **canciones externas** (`manifest.json` + chart + audio opcional). Docs: [docs/motor-rust.md](docs/motor-rust.md), [motor/README.md](motor/README.md). CI y Dependabot para `/motor`.
+
 ## 4.2.0 — 2026-12-03
 
 ### Seguridad

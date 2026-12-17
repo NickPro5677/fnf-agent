@@ -70,7 +70,7 @@ Other example AIs:
 | `agente/agente_observe.py` | Watches only upcoming notes and reacts like a player. |
 | `agente/ejemplo_llm.py` | Template for connecting an LLM (`FNF_LLM_URL` and `FNF_LLM_KEY`; never commit keys). Falls back to a mock model if unset. |
 
-See [docs/protocolo-v2.md](docs/protocolo-v2.md) (v1: [docs/protocolo.md](docs/protocolo.md)), [docs/charts.md](docs/charts.md), and [docs/crear-tu-agente.md](docs/crear-tu-agente.md) (Spanish, with JSON examples).
+See [docs/protocolo-v2.md](docs/protocolo-v2.md) (v1: [docs/protocolo.md](docs/protocolo.md)), [docs/charts.md](docs/charts.md), [docs/motor-rust.md](docs/motor-rust.md) (Rust sync/chart + external song packages), and [docs/crear-tu-agente.md](docs/crear-tu-agente.md) (Spanish, with JSON examples).
 
 ## Rules
 
@@ -92,6 +92,7 @@ This does **not** replace Termux / the phone flow (`python -m http.server` + rel
 ```text
 fnf-agent/
 ├── web/          # The game (ES modules, no build step): engine, songs, views, service worker
+├── motor/        # Rust crate: musical sync, charts, and external song packages
 ├── agente/       # Relay and agents in Python (standard library only) and a JavaScript agent
 ├── desktop/      # Tauri 2 desktop capsule (local game + relay)
 ├── mcp/          # MCP server so an assistant can play
@@ -106,7 +107,7 @@ fnf-agent/
 - JavaScript (ES modules) in the browser
 - Python 3 (standard library only) for the relay and agents
 - Node.js 22+ for tests and `agente.mjs`
-- Tauri 2 and Rust for the desktop capsule only
+- Tauri 2 and Rust for the desktop capsule; `fnf-motor` crate for sync/chart and external songs
 - GitHub Pages
 
 ## Development

@@ -35,6 +35,55 @@ jobs:
           path: test-results/
           if-no-files-found: ignore
 
+  # Motor Rust de sync/chart: en paralelo; se salta si no cambió motor/ ni este workflow.
+  motor:
+    name: Motor Rust
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: ¿Cambió motor/ o este workflow?
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -eu
+          run_job=true
+          if [ "$EVENT_NAME" != "pull_request" ] && [ "$EVENT_NAME" != "push" ]; then
+            echo "Evento $EVENT_NAME: se ejecuta el motor."
+          elif [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            echo "Sin commit base comparable: se ejecuta el motor."
+          elif ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null && ! git fetch --no-tags origin "$BASE_SHA"; then
+            echo "No pude obtener $BASE_SHA: se ejecuta el motor."
+          elif ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            echo "Sigue sin estar $BASE_SHA: se ejecuta el motor."
+          elif git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -Eq '^(motor/|\.github/workflows/ci\.yml$)'; then
+            echo "Hay cambios en el motor o en el workflow."
+          else
+            echo "Sin cambios en motor/ ni en el workflow: se omite."
+            run_job=false
+          fi
+          echo "run=$run_job" >> "$GITHUB_OUTPUT"
+
+      - name: Rust estable
+        if: steps.scope.outputs.run == 'true'
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Caché de cargo
+        if: steps.scope.outputs.run == 'true'
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: motor
+
+      - name: cargo test
+        if: steps.scope.outputs.run == 'true'
+        working-directory: motor
+        run: cargo test --locked
+
   # No alarga el job `check` del juego: corre en paralelo y se salta si no
   # cambió desktop/ ni este workflow.
   desktop:

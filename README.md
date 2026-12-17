@@ -83,7 +83,7 @@ Otras IAs de ejemplo:
 | `agente/agente_observe.py` | Solo mira lo que llega cerca y reacciona (como un jugador). |
 | `agente/ejemplo_llm.py` | Plantilla para conectar un modelo de lenguaje (`FNF_LLM_URL` y `FNF_LLM_KEY`; la clave nunca va en el repo). Sin eso, usa un modelo falso de prueba. |
 
-Para escribir la tuya: [docs/crear-tu-agente.md](docs/crear-tu-agente.md). Mensajes exactos: [docs/protocolo-v2.md](docs/protocolo-v2.md) (y la [v1](docs/protocolo.md)). Formatos de chart: [docs/charts.md](docs/charts.md).
+Para escribir la tuya: [docs/crear-tu-agente.md](docs/crear-tu-agente.md). Mensajes exactos: [docs/protocolo-v2.md](docs/protocolo-v2.md) (y la [v1](docs/protocolo.md)). Formatos de chart: [docs/charts.md](docs/charts.md). Motor Rust (sync + paquetes externos): [docs/motor-rust.md](docs/motor-rust.md).
 
 ## Reglas del juego
 
@@ -106,6 +106,7 @@ No sustituye Termux ni el flujo del teléfono: ahí sigue valiendo `python -m ht
 ```text
 fnf-agent/
 ├── web/          # El juego (módulos ES, sin compilar): motor, canciones, vistas, service worker
+├── motor/        # Crate Rust: sync musical, charts y paquetes de canciones externas
 ├── agente/       # Relay y agentes en Python (solo librería estándar) y un agente en JavaScript
 ├── desktop/      # Cápsula Tauri 2 (juego local + relay)
 ├── mcp/          # Servidor MCP para que un asistente juegue
@@ -120,7 +121,7 @@ fnf-agent/
 - JavaScript (módulos ES) en el navegador
 - Python 3 (librería estándar) para el relay y los agentes
 - Node.js 22 o más, para pruebas y el agente `agente.mjs`
-- Tauri 2 y Rust, solo para la cápsula de escritorio
+- Tauri 2 y Rust para la cápsula de escritorio; crate `fnf-motor` para sync/chart y canciones externas
 - GitHub Pages
 
 ## Para programadores
