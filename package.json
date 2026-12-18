@@ -1,7 +1,7 @@
 {
   "name": "fnf-agent",
   "version": "4.2.0",
-  "description": "Juego de ritmo estilo FNF en el navegador para personas e IAs: bot integrado, IA externa por WebSocket, offline y en el móvil.",
+  "description": "Motor de ritmo FNF-Agent: núcleo Rust determinista + agentes para crear/mejorar mods; cliente web de referencia y protocolo para IAs.",
   "main": "web/app.js",
   "scripts": {
     "test": "bash check.sh --quick",

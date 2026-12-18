@@ -16,6 +16,6 @@ Cambios hechos en 4.0 para poder publicar el repo sin problemas legales:
   originales `primer-paso` y `luz-de-neon` (CC0), copiadas de `web/canciones/`.
 - Los tests calculan los números de notas desde el chart en vez de tenerlos fijos.
 
-La versión nueva (navegador + relay + agentes Python) está en la raíz del repo.
-Las ventanas de juicio del motor nuevo se comprueban contra `env/fnf_engine.py`.
-Los números de notas que aparecen en `docs/` son de los charts antiguos.
+La línea actual del proyecto es un **motor de ritmo en Rust** (`motor/`) más un cliente de referencia web y agentes; ver [README.md](../README.md) y [docs/vision.md](../docs/vision.md). Este árbol `legacy/` es solo histórico.
+
+Las ventanas de juicio del cliente v4 se alinean con este motor Python y con `fnf-motor`. Los números de notas que aparecen en `docs/` de legacy son de charts antiguos.

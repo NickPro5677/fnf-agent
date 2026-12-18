@@ -1,6 +1,8 @@
 # Charts propios
 
-En el menú: **Usar mi propio chart y audio** → elige un `.json` y (opcional) un audio `.ogg`/`.mp3`. Sin audio, el juego genera una base rítmica.
+Contrato de contenido del engine: JSON al estilo FNF (clásico / Psych / v2) y paquetes externos validados por Rust. Compatibilidad: [compatibilidad.md](compatibilidad.md).
+
+En el cliente de referencia (`web/`): **Usar mi propio chart y audio** → elige un `.json` y (opcional) un audio `.ogg`/`.mp3`. Sin audio, el juego genera una base rítmica.
 
 ## Crear chart desde MP3 (determinista)
 
@@ -20,7 +22,7 @@ Luego **Editar** abre el editor táctil (`web/vista/editor.js`) y **Guardar en b
 
 ## Formatos
 
-Formatos que entiende (`web/motor/chart.js`):
+Formatos que entienden el cliente (`web/motor/chart.js`) y el núcleo Rust (`fnf-motor`):
 
 - **FNF clásico / Psych Engine:** `{"song": {"bpm", "speed", "notes": [{"mustHitSection", "sectionNotes": [[t, dir, largo]]}]}}`.
   Las direcciones 0–3 son del lado que marca `mustHitSection`; 4–7 del otro lado. Tú juegas las notas del jugador.

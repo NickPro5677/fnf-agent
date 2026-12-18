@@ -2,10 +2,10 @@
 name = "fnf-motor"
 version = "0.1.0"
 edition = "2021"
-description = "Motor Rust de sincronización musical y charteo para FNF-Agent (base para canciones externas)"
+description = "Núcleo Rust del engine FNF-Agent: sync musical, charts, juicio determinista y paquetes de canción"
 license = "MIT"
 readme = "README.md"
-keywords = ["fnf", "rhythm", "chart", "sync"]
+keywords = ["fnf", "rhythm", "game-engine", "chart", "sync", "agents"]
 categories = ["game-development", "parsing"]
 
 [dependencies]

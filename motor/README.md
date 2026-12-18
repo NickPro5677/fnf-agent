@@ -1,8 +1,10 @@
 # fnf-motor
 
-Motor Rust **solo** de sincronización musical y charteo. No renderiza, no abre sockets y no sustituye el juego web: prepara la base para **canciones externas** (chart + audio + offset) con la misma lógica de juicio que `web/motor/`.
+Núcleo Rust del **engine FNF-Agent**: sincronización musical, charteo, juicio y paquetes de canción. No renderiza y no abre sockets; es la **autoridad determinista** sobre el tiempo y el scoring.
 
-## Qué incluye
+El cliente web (`web/`) y la cápsula Tauri son frontends de referencia. La visión del proyecto: [docs/vision.md](../docs/vision.md).
+
+## Módulos
 
 | Módulo | Rol |
 |---|---|
@@ -11,11 +13,9 @@ Motor Rust **solo** de sincronización musical y charteo. No renderiza, no abre 
 | `juego` | Sick/Good/Bad/Miss, holds, rival auto-hit, victoria/derrota |
 | `externo` | Manifest `song.json` / `manifest.json`, validación y carga de paquetes |
 
-Ventanas y puntuación: iguales que el motor JS/Python (`45 / 90 / 135 / 180` ms).
+Ventanas y puntuación: **45 / 90 / 135 / 180** ms — contrato compartido con el resto del repo.
 
 ## Paquete de canción externa
-
-Estructura mínima:
 
 ```text
 mi-cancion/
@@ -68,6 +68,11 @@ partida.actualizar(reloj.t());
 
 ## Relación con el resto del repo
 
-- El juego en el navegador sigue en `web/motor/` (JS).
-- La cápsula Tauri (`desktop/`) es otra crate; este motor es independiente y se puede enlazar después.
-- No subas charts ni audio con derechos de autor al repositorio (ver `docs/charts.md`).
+- Docs del crate en el monorepo: [docs/motor-rust.md](../docs/motor-rust.md).
+- Compatibilidad de formatos FNF: [docs/compatibilidad.md](../docs/compatibilidad.md).
+- Roadmap hacia runtime nativo + agentes creadores: [docs/roadmap.md](../docs/roadmap.md).
+- No subas charts ni audio con derechos de autor (ver [docs/charts.md](../docs/charts.md)).
+
+## Crate metadata
+
+Versión actual: `0.1.0` (semilla del engine). Semver estricto del contrato de juicio a partir de la Fase 1 del roadmap.

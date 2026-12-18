@@ -1,6 +1,6 @@
 # Cápsula de escritorio (Tauri 2)
 
-App de un clic que **sirve `web/`** en `http://127.0.0.1:<puerto>` y arranca el **relay** (`agente/relay.py`) con token y puerto cableados en el juego. No reescribe el motor: envuelve lo que ya hay.
+App de un clic que **sirve el cliente de referencia (`web/`)** en `http://127.0.0.1:<puerto>` y arranca el **relay** (`agente/relay.py`) con token y puerto cableados. Envuelve el playground v4; el **núcleo del engine** vive en [`motor/`](../motor/) (Rust). Visión: [docs/vision.md](../docs/vision.md).
 
 [English](#english) · [README principal](../README.md)
 
@@ -84,7 +84,7 @@ El bundle incluye `web/` y `agente/` como recursos. Sigue haciendo falta **Pytho
 
 ## English
 
-One-click **desktop capsule** (Tauri 2) that serves `web/` on localhost and starts `agente/relay.py`, wiring token/port into the game via query params. System Python is required for the MVP relay. Does **not** replace the Termux/mobile flow.
+One-click **desktop capsule** (Tauri 2) that serves the **v4 reference client** (`web/`) on localhost and starts `agente/relay.py`, wiring token/port into the game via query params. The **engine core** is [`motor/`](../motor/) (Rust). System Python is required for the MVP relay. Does **not** replace the Termux/mobile flow.
 
 ```sh
 cd desktop/src-tauri
