@@ -30,6 +30,7 @@ Es un entorno compartido: una persona, un bot o un agente externo tocan las mism
 - Panel en vivo que muestra **qué decide la IA y por qué**.
 - Puntos, precisión, combo, barra de vida, calificaciones (Sick, Good, Bad, Miss) y pantalla de resultados.
 - Carga **tu propio chart** (JSON de FNF clásico, Psych Engine o v2) y **tu propio audio**.
+- **Charteo desde MP3** (determinista): genera un chart editable en el teléfono y lo guarda en una biblioteca local.
 - Se puede instalar en el teléfono.
 - En español e inglés.
 

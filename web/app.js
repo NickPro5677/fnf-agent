@@ -1,5 +1,6 @@
 // Pantallas y bucle del juego. Une motor + jugadores + dibujo + música.
 import { leerChart } from "./motor/chart.js";
+import { generarChartDesdeBuffer } from "./motor/charteo.js";
 import { Juego } from "./motor/juego.js";
 import { NOMBRES_CARRIL } from "./motor/constantes.js";
 import { JugadorHumano } from "./jugadores/humano.js";
@@ -8,9 +9,11 @@ import { estadisticas, histograma, guardarMejor, leerMejor, guardarBot, leerBot 
 import { JugadorRemoto } from "./jugadores/remoto.js";
 import * as ia from "./vista/ajustes-ia.js";
 import { Lienzo, COLORES } from "./vista/lienzo.js";
+import { EditorChart } from "./vista/editor.js";
 import { carrilMasCercano, carrilPorFranja } from "./jugadores/tactil.js";
 import { Musica } from "./audio/musica.js";
 import { traducir, idioma, cambiarIdioma } from "./i18n.js";
+import * as biblio from "./biblioteca.js";
 
 const $ = (s) => document.querySelector(s);
 const FLECHAS = ["←", "↓", "↑", "→"];
@@ -22,7 +25,9 @@ const lienzo = new Lienzo($("#lienzo"));
 const ajustes = JSON.parse(localStorage.getItem("fnf-ajustes") || "{}");
 let canciones = [];
 let seleccion = ajustes.cancion || "primer-paso";
-let propia = null; // { json, nombre }
+let propia = null; // { json, nombre, id?, audioBlob? }
+let borrador = null; // { chart, audioBlob, audioNombre, audioMime, id? }
+let editor = null;
 let remoto = null;
 let partida = null;
 // Teléfono o tableta: pantalla táctil o estrecha.
@@ -40,7 +45,7 @@ function pintarCanciones() {
   cont.innerHTML = "";
   const items = canciones.map((c) => ({ id: c.id, titulo: c.titulo, info: `${c.bpm} BPM · ${c.notas.easy}/${c.notas.normal}/${c.notas.hard} ${traducir("notas")}`, color: c.color }));
   if (propia) items.push({ id: "propia", titulo: propia.nombre, info: traducir("tu-cancion"), color: "#ffd84f" });
-  if (!items.some((i) => i.id === seleccion)) seleccion = items[0].id;
+  if (!items.some((i) => i.id === seleccion)) seleccion = items[0]?.id || seleccion;
   for (const it of items) {
     const b = document.createElement("button");
     b.type = "button";
@@ -55,6 +60,171 @@ function pintarCanciones() {
     b.addEventListener("click", () => { seleccion = it.id; guardar(); pintarCanciones(); });
     cont.append(b);
   }
+}
+
+function activarBotonesCharteo(on) {
+  $("#btn-editar-chart").disabled = !on;
+  $("#btn-guardar-biblio").disabled = !on;
+}
+
+async function pintarBiblioteca() {
+  const cont = $("#biblioteca-lista");
+  if (!cont) return;
+  cont.innerHTML = "";
+  let items = [];
+  try { items = await biblio.listar(); }
+  catch {
+    cont.innerHTML = `<p class="biblio-vacia">${traducir("biblio-error")}</p>`;
+    return;
+  }
+  if (!items.length) {
+    cont.innerHTML = `<p class="biblio-vacia">${traducir("biblio-vacia")}</p>`;
+    return;
+  }
+  for (const it of items) {
+    const row = document.createElement("div");
+    row.className = "biblio-item";
+    row.setAttribute("role", "listitem");
+    row.innerHTML = `<div><b></b><small></small></div><div class="fila"></div>`;
+    row.querySelector("b").textContent = it.titulo;
+    const n = it.chart?.notes?.normal?.filter((x) => (x.d ?? 0) < 4).length ?? "—";
+    row.querySelector("small").textContent = `${it.bpm} BPM · ${n} ${traducir("notas")}`;
+    const acciones = row.querySelector(".fila");
+    const mk = (label, act) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "secundario";
+      b.textContent = label;
+      b.addEventListener("click", () => act());
+      return b;
+    };
+    acciones.append(
+      mk(traducir("biblio-usar"), () => usarDeBiblioteca(it.id)),
+      mk(traducir("charteo-editar"), () => editarDeBiblioteca(it.id)),
+      mk(traducir("borrar"), () => borrarDeBiblioteca(it.id)),
+    );
+    cont.append(row);
+  }
+}
+
+async function usarDeBiblioteca(id) {
+  try {
+    const e = await biblio.obtener(id);
+    if (!e) throw new Error(traducir("biblio-no"));
+    propia = { json: e.chart, nombre: e.titulo, id: e.id, audioBlob: e.audioBlob };
+    seleccion = "propia";
+    borrador = { chart: e.chart, audioBlob: e.audioBlob, audioNombre: e.audioNombre, audioMime: e.audioMime, id: e.id };
+    await musica.cargarArchivo(new File([e.audioBlob], e.audioNombre || "audio.mp3", { type: e.audioMime || "audio/mpeg" }));
+    activarBotonesCharteo(true);
+    $("#estado-charteo").textContent = `✓ ${e.titulo}`;
+    pintarCanciones();
+  } catch (err) {
+    $("#estado-charteo").textContent = `⚠ ${err.message}`;
+  }
+}
+
+async function editarDeBiblioteca(id) {
+  try {
+    const e = await biblio.obtener(id);
+    if (!e) throw new Error(traducir("biblio-no"));
+    borrador = { chart: e.chart, audioBlob: e.audioBlob, audioNombre: e.audioNombre, audioMime: e.audioMime, id: e.id };
+    abrirEditor();
+  } catch (err) {
+    $("#estado-charteo").textContent = `⚠ ${err.message}`;
+  }
+}
+
+async function borrarDeBiblioteca(id) {
+  try {
+    await biblio.borrar(id);
+    if (propia?.id === id) { propia = null; if (seleccion === "propia") seleccion = canciones[0]?.id || "primer-paso"; }
+    if (borrador?.id === id) { borrador = null; activarBotonesCharteo(false); }
+    await pintarBiblioteca();
+    pintarCanciones();
+    $("#estado-charteo").textContent = traducir("biblio-borrada");
+  } catch (err) {
+    $("#estado-charteo").textContent = `⚠ ${err.message}`;
+  }
+}
+
+async function generarDesdeMp3() {
+  const f = $("#archivo-mp3-charteo").files?.[0];
+  const estado = $("#estado-charteo");
+  const btn = $("#btn-generar-chart");
+  if (!f) { estado.textContent = `⚠ ${traducir("charteo-falta")}`; return; }
+  btn.disabled = true;
+  estado.textContent = traducir("charteo-trabajando");
+  try {
+    const ctx = musica.asegurar();
+    if (!ctx) throw new Error(traducir("charteo-sin-audio"));
+    const bytes = await f.arrayBuffer();
+    const buffer = await ctx.decodeAudioData(bytes.slice(0));
+    const titulo = ($("#charteo-titulo-input").value || f.name.replace(/\.[^.]+$/, "")).trim() || "Sin título";
+    const chart = generarChartDesdeBuffer(buffer, { titulo, color: "#ff6600" });
+    const audioBlob = new Blob([bytes], { type: f.type || "audio/mpeg" });
+    borrador = { chart, audioBlob, audioNombre: f.name, audioMime: f.type || "audio/mpeg" };
+    propia = { json: chart, nombre: chart.titulo, audioBlob };
+    seleccion = "propia";
+    await musica.cargarArchivo(new File([audioBlob], f.name, { type: f.type || "audio/mpeg" }));
+    activarBotonesCharteo(true);
+    const n = chart.notes.normal.filter((x) => x.d < 4).length;
+    estado.textContent = `✓ ${chart.titulo}: ${chart.bpm} BPM · ${n} ${traducir("notas")} (${traducir("charteo-listo")})`;
+    pintarCanciones();
+  } catch (err) {
+    estado.textContent = `⚠ ${err.message}`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function guardarBorrador() {
+  if (!borrador) return;
+  try {
+    const titulo = ($("#charteo-titulo-input").value || borrador.chart.titulo || "").trim();
+    if (titulo) borrador.chart.titulo = titulo;
+    const row = await biblio.guardar({
+      id: borrador.id,
+      titulo: borrador.chart.titulo,
+      bpm: borrador.chart.bpm,
+      chart: borrador.chart,
+      audioBlob: borrador.audioBlob,
+      audioNombre: borrador.audioNombre,
+      audioMime: borrador.audioMime,
+    });
+    borrador.id = row.id;
+    propia = { json: row.chart, nombre: row.titulo, id: row.id, audioBlob: row.audioBlob };
+    seleccion = "propia";
+    $("#estado-charteo").textContent = `✓ ${traducir("charteo-guardado")}: ${row.titulo}`;
+    await pintarBiblioteca();
+    pintarCanciones();
+  } catch (err) {
+    $("#estado-charteo").textContent = `⚠ ${err.message}`;
+  }
+}
+
+function abrirEditor() {
+  if (!borrador) return;
+  const raiz = $("#editor-chart");
+  mostrarPantalla("#editor-chart");
+  document.body.classList.add("en-juego");
+  editor?.cerrar();
+  editor = new EditorChart(raiz, {
+    chart: borrador.chart,
+    audioBlob: borrador.audioBlob,
+    titulo: borrador.chart.titulo,
+    traducir,
+    onGuardar: async (chart) => {
+      borrador.chart = chart;
+      propia = { ...(propia || {}), json: chart, nombre: chart.titulo, id: borrador.id, audioBlob: borrador.audioBlob };
+      await guardarBorrador();
+    },
+    onCerrar: () => {
+      editor = null;
+      document.body.classList.remove("en-juego");
+      mostrarPantalla("#menu");
+      pintarCanciones();
+    },
+  });
 }
 
 function guardar() {
@@ -171,7 +341,10 @@ async function probarConexion() {
 // ---------- partida ----------
 async function obtenerChart() {
   const dif = $("#dificultad").value;
-  if (seleccion === "propia" && propia) return { chart: leerChart(propia.json, dif), info: {}, id: "propia" };
+  if (seleccion === "propia" && propia) {
+    const color = propia.json?.meta?.color || propia.json?.musica?.color || "#ff6600";
+    return { chart: leerChart(propia.json, dif), info: { color, ...(propia.json.musica || {}) }, id: propia.id || "propia" };
+  }
   const json = await (await fetch(`canciones/${seleccion}.json`)).json();
   return { chart: leerChart(json, dif), info: json.musica || {}, id: seleccion };
 }
@@ -258,6 +431,10 @@ async function empezar() {
   btn.disabled = true;
   try {
     const { chart, info, id } = await obtenerChart();
+    // Si la canción viene de la biblioteca y aún no hay buffer, cárgalo.
+    if (seleccion === "propia" && propia?.audioBlob && !musica.buffer) {
+      await musica.cargarArchivo(new File([propia.audioBlob], "audio.mp3", { type: "audio/mpeg" }));
+    }
     const jugador = await crearJugador();
     if (!jugador) return;
     if (!chart.notas.some((n) => n.lado === "jugador")) throw new Error(traducir("sin-notas"));
@@ -448,8 +625,9 @@ function compararConBot(r) {
 
 // Transición entre pantallas.
 function mostrarPantalla(sel) {
-  for (const s of ["#menu", "#juego"]) $(s).classList.toggle("oculto", s !== sel);
+  for (const s of ["#menu", "#juego", "#editor-chart"]) $(s).classList.toggle("oculto", s !== sel);
   const el = $(sel);
+  if (!el) return;
   el.classList.remove("entrar"); void el.offsetWidth; el.classList.add("entrar");
 }
 
@@ -478,8 +656,11 @@ $("#archivo-chart").addEventListener("change", async (e) => {
   try {
     const json = JSON.parse(await f.text());
     const c = leerChart(json, $("#dificultad").value);
-    propia = { json, nombre: c.titulo !== "Sin título" ? c.titulo : f.name.replace(/\.json$/i, "") };
+    propia = { json, nombre: c.titulo !== "Sin título" ? c.titulo : f.name.replace(/\.json$/i, ""), audioBlob: propia?.audioBlob || borrador?.audioBlob };
+    if (borrador) borrador.chart = json;
+    else if (propia.audioBlob) borrador = { chart: json, audioBlob: propia.audioBlob, audioNombre: "audio.mp3", audioMime: "audio/mpeg" };
     seleccion = "propia";
+    activarBotonesCharteo(!!borrador);
     $("#estado-archivos").textContent = `✓ ${propia.nombre}: ${c.notas.filter((n) => n.lado === "jugador").length} ${traducir("notas")} (${c.formato})`;
     pintarCanciones();
   } catch (err) { $("#estado-archivos").textContent = `⚠ ${err.message}`; }
@@ -487,9 +668,18 @@ $("#archivo-chart").addEventListener("change", async (e) => {
 $("#archivo-audio").addEventListener("change", async (e) => {
   const f = e.target.files[0];
   if (!f) { musica.quitarArchivo(); return; }
-  try { await musica.cargarArchivo(f); $("#estado-archivos").textContent = `✓ Audio: ${f.name}`; }
-  catch (err) { $("#estado-archivos").textContent = `⚠ ${err.message}`; }
+  try {
+    const bytes = await f.arrayBuffer();
+    const audioBlob = new Blob([bytes], { type: f.type || "audio/mpeg" });
+    await musica.cargarArchivo(new File([audioBlob], f.name, { type: f.type || "audio/mpeg" }));
+    if (propia) propia.audioBlob = audioBlob;
+    if (borrador) { borrador.audioBlob = audioBlob; borrador.audioNombre = f.name; borrador.audioMime = f.type || "audio/mpeg"; }
+    $("#estado-archivos").textContent = `✓ Audio: ${f.name}`;
+  } catch (err) { $("#estado-archivos").textContent = `⚠ ${err.message}`; }
 });
+$("#btn-generar-chart").addEventListener("click", generarDesdeMp3);
+$("#btn-editar-chart").addEventListener("click", () => { if (borrador) abrirEditor(); });
+$("#btn-guardar-biblio").addEventListener("click", guardarBorrador);
 
 // ---------- eventos ----------
 document.querySelectorAll("input[name=jugador]").forEach((r) => r.addEventListener("change", actualizarOpciones));
@@ -527,8 +717,12 @@ $("#btn-repetir").addEventListener("click", () => { $("#resultados").close(); em
 $("#btn-menu").addEventListener("click", volverAlMenu);
 $("#btn-salir").addEventListener("click", volverAlMenu);
 $("#resultados").addEventListener("cancel", (e) => { e.preventDefault(); volverAlMenu(); });
-addEventListener("keydown", (e) => { if (e.key === "Escape" && partida && !partida.terminada) volverAlMenu(); });
-$("#btn-idioma").addEventListener("click", () => { cambiarIdioma(); pintarCanciones(); actualizarOpciones(); });
+addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (editor) { editor.cerrar(); return; }
+  if (partida && !partida.terminada) volverAlMenu();
+});
+$("#btn-idioma").addEventListener("click", () => { cambiarIdioma(); pintarCanciones(); pintarBiblioteca(); actualizarOpciones(); });
 
 // En la demo https el navegador bloquea ws://127.0.0.1: avisarlo claramente.
 const LOCAL = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
@@ -566,4 +760,6 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !new
 
 cambiarIdioma(idioma());
 aplicarAjustes();
+activarBotonesCharteo(false);
 cargarLista().catch((e) => { $("#canciones").textContent = `⚠ ${e.message}`; });
+pintarBiblioteca();

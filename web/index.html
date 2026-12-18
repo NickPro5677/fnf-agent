@@ -54,8 +54,24 @@
     <summary data-i18n="propia">Usar mi propio chart y audio</summary>
     <p class="ayuda" data-i18n="propia-ayuda">Acepta charts de FNF 0.8+ (v2.0.0), FNF clásico y Psych Engine. Tus archivos no salen del teléfono.</p>
     <label class="archivo">Chart (.json) <input id="archivo-chart" type="file" accept=".json,application/json"></label>
-    <label class="archivo">Audio (.ogg, .mp3, .wav) <input id="archivo-audio" type="file" accept="audio/*,.ogg"></label>
+    <label class="archivo">Audio (.ogg, .mp3, .wav) <input id="archivo-audio" type="file" accept="audio/*,.ogg,.mp3,.wav"></label>
     <p id="estado-archivos" class="ayuda" role="status"></p>
+    <hr class="separador">
+    <h3 class="sub" data-i18n="charteo-titulo">Crear chart desde MP3</h3>
+    <p class="ayuda" data-i18n="charteo-ayuda">Genera un chart preciso y repetible a partir del audio. Luego puedes editarlo en el teléfono y guardarlo en tu biblioteca.</p>
+    <label class="archivo" data-i18n-title="charteo-mp3">MP3 / audio <input id="archivo-mp3-charteo" type="file" accept="audio/mpeg,audio/mp3,audio/*,.mp3,.ogg,.wav"></label>
+    <label class="archivo" for="charteo-titulo-input"><span data-i18n="charteo-nombre">Título</span>
+      <input id="charteo-titulo-input" type="text" maxlength="60" autocomplete="off" placeholder="Mi canción">
+    </label>
+    <div class="fila">
+      <button id="btn-generar-chart" type="button" class="secundario" data-i18n="charteo-generar">Generar chart</button>
+      <button id="btn-editar-chart" type="button" class="secundario" disabled data-i18n="charteo-editar">Editar</button>
+      <button id="btn-guardar-biblio" type="button" class="secundario" disabled data-i18n="charteo-guardar">Guardar en biblioteca</button>
+    </div>
+    <p id="estado-charteo" class="ayuda" role="status"></p>
+    <h3 class="sub" data-i18n="biblio-titulo">Tu biblioteca</h3>
+    <p class="ayuda" data-i18n="biblio-ayuda">Canciones que subiste en este dispositivo (IndexedDB). Elige una para jugar o editar.</p>
+    <div id="biblioteca-lista" class="biblioteca-lista" role="list"></div>
   </details>
 
   <h2 id="t-quien" data-i18n="quien">2. ¿Quién juega?</h2>
@@ -246,6 +262,9 @@
     <button id="btn-menu" type="button" class="secundario" data-i18n="menu">Menú</button>
   </div>
 </dialog>
+
+<!-- EDITOR DE CHART (pantalla completa, pensado para el teléfono) -->
+<section id="editor-chart" class="pantalla oculto" aria-label="Editor de chart"></section>
 </main>
 <script type="module" src="app.js"></script>
 </body>
