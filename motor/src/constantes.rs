@@ -1,6 +1,7 @@
 //! Constantes de juicio, puntuación y vida.
 //!
-//! Deben coincidir con `web/motor/constantes.js` y `legacy/env/fnf_engine.py`.
+//! Autoridad del contrato de juicio. Deben coincidir con `web/motor/constantes.js`
+//! (el cliente de referencia); `tests/js/motor.test.mjs` comprueba la paridad.
 
 /// Ventanas de acierto en ms de canción (valores absolutos de desfase).
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -66,7 +67,7 @@ pub const COMBO_EXTRA: ComboExtra = ComboExtra {
     bad: 5,
 };
 
-/// Nombres técnicos de carril (protocolo / legacy).
+/// Nombres técnicos de carril (protocolo / charts).
 pub const CARRILES: [&str; 4] = ["left", "down", "up", "right"];
 
 /// Nombres en español de carril.

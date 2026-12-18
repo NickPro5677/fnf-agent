@@ -52,7 +52,6 @@ Detalle de API: [motor-rust.md](motor-rust.md) y [`motor/README.md`](../motor/RE
 | `mcp/` | Herramientas MCP para asistentes |
 | `tools/bench/` | Harness de métricas y trazas |
 | `desktop/` | Empaqueta web + relay en un binario Tauri |
-| `legacy/` | Motor Python v3 — solo histórico / regresiones |
 
 Estas piezas **no** definen las reglas de juicio a largo plazo; deben converger hacia llamadas al núcleo Rust (nativo, FFI o WASM).
 

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Quitado
+- **`legacy/`** (motor Python v3, visor PIL, bots Node antiguos): ya no aporta al entorno de ingeniería de modding ni al núcleo Rust. Las pruebas de paridad de juicio pasan a comparar `web/motor/constantes.js` con `motor/src/constantes.rs`.
+- Scripts de capturas/FPS de marketing (`tools/capturas*.mjs`, `tools/fps.mjs`) e imágenes de docs no referenciadas (`escritorio-1920`, `resultados`).
+- Dependencia CI de Pillow (solo la usaba `legacy/`).
+
 ### Cambiado
 - **Reorientación del proyecto a motor de juego:** README (ES/EN), `package.json` y docs definen FNF-Agent como **engine de ritmo desde cero en Rust**, con agentes para crear/mejorar mods y compatibilidad con formatos/lenguajes del ecosistema FNF (Haxe/Lua/JSON). Nuevos: [docs/vision.md](docs/vision.md), [docs/arquitectura.md](docs/arquitectura.md), [docs/roadmap.md](docs/roadmap.md), [docs/compatibilidad.md](docs/compatibilidad.md). El cliente web v4 queda explícito como referencia/playground.
 
@@ -78,11 +83,11 @@ Rediseño completo: el juego ahora corre en el navegador.
 - Charts oficiales de FNF (bopeebo, tutorial). Reemplazados por canciones originales.
 
 ### Migrar desde la v3
-- El motor Python, el visor y los agentes Node viejos están en `legacy/` y siguen funcionando: `bash legacy/check.sh`.
-  Las rutas cambian de `env/…` a `legacy/env/…`, etc. Los ejemplos usan `primer-paso` y `luz-de-neon` en vez de `tutorial`/`bopeebo`.
 - Agentes nuevos: en vez de leer frames y archivos, conéctate al relay y usa los mensajes `chart`/`state` y manda `key`.
   La lógica de un agente v3 de "chart" se traduce directo: notas con `t` en ms → `key down` en `t`, `key up` al terminar.
+- Los ejemplos usan `primer-paso` y `luz-de-neon` en vez de `tutorial`/`bopeebo`.
 - `npm test` ahora corre `check.sh --quick`; `npm run test:all` incluye e2e. Requiere Node 22 o más.
+- *(Nota histórica: el árbol `legacy/` con el motor Python v3 se eliminó después; el núcleo de juicio vive en `motor/`.)*
 
 ## 3.0.0
-Motor Python con render PIL, visor HTTP y agentes Node (ver `legacy/`).
+Motor Python con render PIL, visor HTTP y agentes Node (retirado del árbol; ver historial de git).

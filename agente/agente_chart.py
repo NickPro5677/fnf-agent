@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Agente "chart": lee todas las notas al empezar y pulsa cada una a su tiempo.
-
-Es la versión 4.0 del agente `chart` original (legacy/bot/agents/chart.js),
-ahora conectado al juego del navegador a través del relay.
+"""Agente "chart" (protocolo v1): recibe todas las notas al inicio y las toca a tiempo vía relay.
 
     python agente/relay.py &
     python agente/agente_chart.py            # espera a que empieces una canción con "IA externa"

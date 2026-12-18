@@ -122,9 +122,8 @@ fnf-agent/
 ├── agente/       # Relay + sample agents (Python / JS)
 ├── desktop/      # Tauri 2 capsule (serves web/ + relay)
 ├── mcp/          # MCP server for assistants
-├── tools/        # Generators, agent benches
-├── tests/        # JS / Python / e2e tests
-└── legacy/       # Python v3 engine (historical)
+├── tools/        # Song generators, agent benches
+└── tests/        # JS / Python / e2e tests
 ```
 
 ## Contributors
@@ -132,8 +131,8 @@ fnf-agent/
 ```sh
 npm ci
 npx playwright install chromium   # e2e only
-./check.sh --quick
-./check.sh
+./check.sh --quick                # JS + Python (+ Rust motor if cargo is available)
+./check.sh                        # + e2e
 cd motor && cargo test
 ```
 
@@ -141,7 +140,7 @@ cd motor && cargo test
 
 ## Judging contract
 
-Fixed windows (aligned across Rust, JS, and legacy Python):
+Fixed windows (aligned between Rust and the JS reference client):
 
 **Sick ≤ 45 ms · Good ≤ 90 · Bad ≤ 135 · Miss > 135** (up to 180).
 
