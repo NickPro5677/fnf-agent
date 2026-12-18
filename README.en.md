@@ -26,6 +26,7 @@ Works on phones (touch arrows) and desktop (keyboard). Nothing to install to pla
 - Live overlay showing **what the AI decided and why**.
 - Score, accuracy, combo, health bar, ratings (Sick, Good, Bad, Miss), and a results screen.
 - Load **your own chart** (vanilla FNF, Psych Engine, or v2 JSON) and **your own audio**.
+- **Chart from MP3** (deterministic): generates an editable chart on your phone and saves it to a local library.
 - **Works offline** after the first visit (service worker) and is installable on mobile.
 - Spanish and English UI.
 

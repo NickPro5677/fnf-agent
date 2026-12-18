@@ -2,6 +2,11 @@
 const EN = {
   elige: "1. Pick a song", propia: "Use my own chart and audio",
   "propia-ayuda": "Accepts FNF 0.8+ (v2.0.0), classic FNF and Psych Engine charts. Your files never leave your device.",
+  "charteo-titulo": "Create chart from MP3",
+  "charteo-ayuda": "Builds a precise, repeatable chart from the audio. Then edit it on your phone and save it to your library.",
+  "charteo-nombre": "Title", "charteo-generar": "Generate chart", "charteo-editar": "Edit",
+  "charteo-guardar": "Save to library", "biblio-titulo": "Your library",
+  "biblio-ayuda": "Songs you uploaded on this device (IndexedDB). Pick one to play or edit.",
   quien: "2. Who plays?", "j-humano": "You", "j-humano-d": "Touch arrows or keyboard (← ↓ ↑ → or WASD)",
   "j-perfecto": "Perfect bot", "j-perfecto-d": "Never misses. Hear how it should sound.",
   "j-humanizado": "Bot with a profile", "j-humanizado-d": "Pro, beginner, nervous, tired… misses like a person.",
@@ -41,8 +46,16 @@ const ES_EXTRA = {
   "d-perfecto": "Nunca falla: todo Sick.", "d-pro": "Casi siempre Sick; muy raro que falle.", "d-bueno": "Juega bien, algún Good y pocos fallos.",
   "d-novato": "Va tarde, se pierde en las ráfagas y falla a menudo.", "d-nervioso": "Se adelanta y empeora cuanto más combo lleva.",
   "d-cansado": "Empieza bien y se cansa hacia el final.", "d-personalizado": "Tú eliges cómo falla.",
-  "errores-vivo": "desfase (ms)", media: "media", desv: "desviación", "vs-tu": "Tú (mejor)", "vs-bot": "Bot", "vs-precision": "Precisión",
+  "errores-vivo": "desfase (ms)", media: "media", desv: "desviación",   "vs-tu": "Tú (mejor)", "vs-bot": "Bot", "vs-precision": "Precisión",
   "vs-puntos": "Puntos", "vs-fallos": "Fallos", "vs-media": "Desfase medio", "vs-letra": "Nota", "vs-sin-bot": "Prueba un bot en esta canción para compararte.", "semilla-c": "semilla", "vs-nada": "Juega tú esta canción para compararte con el bot.",
+  "charteo-falta": "Elige un archivo de audio primero", "charteo-trabajando": "Analizando audio…",
+  "charteo-sin-audio": "Este navegador no tiene Web Audio", "charteo-listo": "listo para editar",
+  "charteo-guardado": "Guardado en biblioteca", "biblio-vacia": "Aún no hay canciones guardadas.",
+  "biblio-error": "No se pudo abrir la biblioteca en este navegador.", "biblio-usar": "Usar",
+  "biblio-no": "Esa canción ya no está en la biblioteca", "biblio-borrada": "Eliminada de la biblioteca",
+  "editor-titulo": "Editor de chart", "editor-pad": "Añadir nota",
+  "editor-ayuda": "Toca una flecha para poner o quitar una nota en el tiempo actual. Arrastra la pista para moverte.",
+  borrar: "Borrar",
 
 };
 const EN_EXTRA = {
@@ -55,8 +68,16 @@ const EN_EXTRA = {
   "d-perfecto": "Never misses: all Sick.", "d-pro": "Almost always Sick; rarely misses.", "d-bueno": "Plays well, a few Goods and few misses.",
   "d-novato": "Late, gets lost in fast streams and misses often.", "d-nervioso": "Rushes and gets worse the higher the combo.",
   "d-cansado": "Starts well and gets tired towards the end.", "d-personalizado": "You choose how it misses.",
-  "errores-vivo": "timing (ms)", media: "mean", desv: "spread", "vs-tu": "You (best)", "vs-bot": "Bot", "vs-precision": "Accuracy",
+  "errores-vivo": "timing (ms)", media: "mean", desv: "spread",   "vs-tu": "You (best)", "vs-bot": "Bot", "vs-precision": "Accuracy",
   "vs-puntos": "Score", "vs-fallos": "Misses", "vs-media": "Mean timing", "vs-letra": "Grade", "vs-sin-bot": "Try a bot on this song to compare.", "semilla-c": "seed", "vs-nada": "Play this song yourself to compare with the bot.",
+  "charteo-falta": "Pick an audio file first", "charteo-trabajando": "Analyzing audio…",
+  "charteo-sin-audio": "This browser has no Web Audio", "charteo-listo": "ready to edit",
+  "charteo-guardado": "Saved to library", "biblio-vacia": "No saved songs yet.",
+  "biblio-error": "Could not open the library in this browser.", "biblio-usar": "Use",
+  "biblio-no": "That song is no longer in the library", "biblio-borrada": "Removed from library",
+  "editor-titulo": "Chart editor", "editor-pad": "Add note",
+  "editor-ayuda": "Tap an arrow to add or remove a note at the current time. Drag the track to move.",
+  borrar: "Delete",
 
 };
 

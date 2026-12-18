@@ -1,6 +1,24 @@
 # Charts propios
 
-En el menú: **Tu chart** → elige un `.json` y (opcional) un audio `.ogg`/`.mp3`. Sin audio, el juego genera una base rítmica.
+En el menú: **Usar mi propio chart y audio** → elige un `.json` y (opcional) un audio `.ogg`/`.mp3`. Sin audio, el juego genera una base rítmica.
+
+## Crear chart desde MP3 (determinista)
+
+También puedes subir solo el audio: **Crear chart desde MP3** llama a `generarChartDesdePcm` / `generarChartDesdeBuffer` (`web/motor/charteo.js`).
+
+Misma entrada + mismas opciones ⇒ mismo JSON. Pasos:
+
+1. Energía RMS por hop (ventana fija).
+2. BPM por autocorrelación en 70–180.
+3. Onsets por picos del flujo de energía.
+4. Cuantización al grid (subdivision 1/4 de beat por defecto).
+5. Carriles por bandas de frecuencia (deterministas).
+6. Call/response rival → jugador cada 8 beats.
+7. Densidades `easy` / `normal` / `hard`.
+
+Luego **Editar** abre el editor táctil (`web/vista/editor.js`) y **Guardar en biblioteca** guarda chart + audio en IndexedDB (`web/biblioteca.js`) solo en este dispositivo.
+
+## Formatos
 
 Formatos que entiende (`web/motor/chart.js`):
 

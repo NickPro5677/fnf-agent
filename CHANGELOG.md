@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Nuevo
+- **Charteo desde MP3 (determinista):** `web/motor/charteo.js` genera charts FNF v2 a partir del audio (BPM, onsets, carriles por bandas). Misma entrada ⇒ mismo JSON. Editor táctil (`web/vista/editor.js`) y biblioteca local IndexedDB (`web/biblioteca.js`). Docs: [docs/charts.md](docs/charts.md).
 - **Motor Rust `fnf-motor` (`motor/`):** crate dedicado a sincronización musical y charteo (parsers FNF v2 / clásico·Psych, reloj audio↔chart, juez sick/good/bad/miss) y a validar paquetes de **canciones externas** (`manifest.json` + chart + audio opcional). Docs: [docs/motor-rust.md](docs/motor-rust.md), [motor/README.md](motor/README.md). CI y Dependabot para `/motor`.
 
 ## 4.2.0 — 2026-12-03
