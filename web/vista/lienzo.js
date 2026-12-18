@@ -4,21 +4,53 @@ export const COLORES = ["#b07cff", "#3fd0ff", "#3ef08a", "#ff5c7a"];
 const GIRO = [-Math.PI / 2, Math.PI, 0, Math.PI / 2]; // izquierda, abajo, arriba, derecha
 const FUENTE = "Fredoka, Nunito, system-ui, sans-serif";
 
+/**
+ * Silueta estilo FNF (punta + alas + cuerpo), simétrica L/R.
+ * Coordenadas locales: origen = centro, apunta arriba. Proporciones fijas:
+ * alas a 20 % desde la punta, cuerpo al 36 % del ancho, base al 90 % del radio.
+ */
+function trazarFlecha(c, s) {
+  const tipY = -s;
+  const wingY = -s * 0.2;
+  const baseY = s * 0.9;
+  const wingX = s;
+  const shaftX = s * 0.36;
+  c.beginPath();
+  c.moveTo(0, tipY);
+  c.lineTo(wingX, wingY);
+  c.lineTo(shaftX, wingY);
+  c.lineTo(shaftX, baseY);
+  c.lineTo(-shaftX, baseY);
+  c.lineTo(-shaftX, wingY);
+  c.lineTo(-wingX, wingY);
+  c.closePath();
+}
+
+/** Brillo del cabezal (chevron interior), alineado a la punta — no al eje de pantalla. */
+function trazarBrillo(c, s) {
+  const tipY = -s * 0.78;
+  const wingY = -s * 0.28;
+  const innerY = -s * 0.12;
+  const wingX = s * 0.52;
+  const midX = s * 0.18;
+  c.beginPath();
+  c.moveTo(0, tipY);
+  c.lineTo(wingX, wingY);
+  c.lineTo(midX, wingY);
+  c.lineTo(0, innerY);
+  c.lineTo(-midX, wingY);
+  c.lineTo(-wingX, wingY);
+  c.closePath();
+}
+
 function flecha(c, x, y, tam, lane, relleno, borde, ancho = 3) {
   c.save();
   c.translate(x, y);
   c.rotate(GIRO[lane]);
   const s = tam / 2;
-  c.beginPath();
-  c.moveTo(0, -s);
-  c.lineTo(s, 0);
-  c.lineTo(s * 0.42, 0);
-  c.lineTo(s * 0.42, s);
-  c.lineTo(-s * 0.42, s);
-  c.lineTo(-s * 0.42, 0);
-  c.lineTo(-s, 0);
-  c.closePath();
-  c.lineJoin = "round";
+  trazarFlecha(c, s);
+  c.lineJoin = "miter";
+  c.miterLimit = 2.4;
   if (relleno) { c.fillStyle = relleno; c.fill(); }
   if (borde) { c.lineWidth = ancho; c.strokeStyle = borde; c.stroke(); }
   c.restore();
@@ -109,18 +141,33 @@ export class Lienzo {
     c.scale(this.dpr, this.dpr);
     const m = lado / 2;
     if (tipo === "nota") {
-      if (brillo) { c.shadowColor = COLORES[lane]; c.shadowBlur = tam * 0.28; }
+      if (brillo) { c.shadowColor = COLORES[lane]; c.shadowBlur = tam * 0.26; }
       flecha(c, m, m, tam, lane, COLORES[lane], null);
       c.shadowBlur = 0;
-      flecha(c, m, m, tam, lane, null, "#0a0a0a", Math.max(2, tam * 0.045));
-      // reflejo suave
-      c.globalAlpha = 0.28;
-      flecha(c, m, m - tam * 0.06, tam * 0.55, lane, "#ffffff", null);
+      flecha(c, m, m, tam, lane, null, "#0a0a0a", Math.max(2.2, tam * 0.055));
+      // reflejo del cabezal en coords locales (simétrico en las 4 direcciones)
+      c.save();
+      c.translate(m, m);
+      c.rotate(GIRO[lane]);
+      c.globalAlpha = 0.34;
+      trazarBrillo(c, tam / 2);
+      c.fillStyle = "#ffffff";
+      c.fill();
+      c.restore();
     } else if (tipo === "recOn") {
-      if (brillo) { c.shadowColor = COLORES[lane]; c.shadowBlur = tam * 0.4; }
-      flecha(c, m, m, tam, lane, COLORES[lane] + "cc", "#ffffff", Math.max(2, tam * 0.04));
+      if (brillo) { c.shadowColor = COLORES[lane]; c.shadowBlur = tam * 0.38; }
+      flecha(c, m, m, tam, lane, COLORES[lane] + "dd", "#ffffff", Math.max(2.2, tam * 0.05));
+      c.save();
+      c.translate(m, m);
+      c.rotate(GIRO[lane]);
+      c.globalAlpha = 0.4;
+      trazarBrillo(c, tam / 2);
+      c.fillStyle = "#ffffff";
+      c.fill();
+      c.restore();
     } else {
-      flecha(c, m, m, tam, lane, "#ffffff10", "#a9a2dd", Math.max(2, tam * 0.035));
+      // Receptor vacío: silueta hueca con borde del color del carril
+      flecha(c, m, m, tam, lane, "#ffffff0c", COLORES[lane] + "99", Math.max(2.4, tam * 0.05));
     }
     s = { cv, lado };
     if (this.sprites.size > 120) this.sprites.clear();
@@ -144,7 +191,7 @@ export class Lienzo {
     };
     const [base, c] = lienzo();
     const lin = c.createLinearGradient(0, 0, 0, H);
-    lin.addColorStop(0, "#160f30"); lin.addColorStop(1, "#05040c");
+    lin.addColorStop(0, "#141414"); lin.addColorStop(1, "#050505");
     c.fillStyle = lin; c.fillRect(0, 0, W, H);
     c.globalAlpha = 0.2; radial(c); c.globalAlpha = 1;
     if (g.rival) {
