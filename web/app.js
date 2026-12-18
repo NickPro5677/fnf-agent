@@ -335,7 +335,7 @@ function bucle() {
     if (!juego.resultado) jugador.cuadro(t);
   }
   musica.tick();
-  lienzo.dibujar(juego, t, { velocidad: partida.velocidad, bpm: partida.chart.bpm, color: partida.info.color || "#7c5cff", mostrarIA: jugador.tipo !== "humano", reserva: reservaPanel(),
+  lienzo.dibujar(juego, t, { velocidad: partida.velocidad, bpm: partida.chart.bpm, color: partida.info.color || "#ff6600", mostrarIA: jugador.tipo !== "humano", reserva: reservaPanel(),
     soloJugador: partida.modo.soloJugador, downscroll: partida.modo.downscroll, zona: zonaPx(), verZonas,
     menosEfectos: $("#menos-efectos").checked, pulsadas: partida.pulsadas, opacidad: +$("#pad-opacidad").value / 100,
     marcas: jugador.marcas?.(), errores: jugador.tipo === "bot" ? partida.tiempos : null });
@@ -394,7 +394,7 @@ function pintarDonut(j) {
 function pintarGrafica(tiempos, dur) {
   const col = { sick: "#6ef3ff", good: "#3ef08a", bad: "#ffd84f", miss: "#ff7b93" };
   const y = (d) => 45 - Math.max(-180, Math.min(180, d)) / 4;
-  let html = `<rect width="300" height="90" fill="#0b0820"/>`;
+  let html = `<rect width="300" height="90" fill="#0a0a0a"/>`;
   for (const [d, c] of [[45, "#6ef3ff22"], [90, "#3ef08a18"], [135, "#ffd84f14"]]) html += `<rect x="0" y="${y(d)}" width="300" height="${(d * 2) / 4}" fill="${c}"/>`;
   html += `<line x1="0" y1="45" x2="300" y2="45" stroke="#ffffff55" stroke-width=".6"/>`;
   for (const p of tiempos) {
@@ -410,7 +410,7 @@ function pintarHistograma(tiempos) {
   const { cubetas, ancho } = histograma(tiempos);
   const max = Math.max(1, ...cubetas);
   const w = 300 / cubetas.length;
-  let html = `<rect width="300" height="90" fill="#0b0820"/><line x1="150" y1="0" x2="150" y2="90" stroke="#ffffff55" stroke-width=".6"/>`;
+  let html = `<rect width="300" height="90" fill="#0a0a0a"/><line x1="150" y1="0" x2="150" y2="90" stroke="#ffffff55" stroke-width=".6"/>`;
   cubetas.forEach((n, i) => {
     const c = Math.abs(-180 + (i + 0.5) * ancho);
     const col = c <= 45 ? "#6ef3ff" : c <= 90 ? "#3ef08a" : c <= 135 ? "#ffd84f" : "#ff7b93";
