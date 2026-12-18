@@ -85,10 +85,11 @@ body.en-juego .fondo-animado { display: none; }
 .chip:hover { border-color: var(--acento); color: var(--acento); background: #ff660014; }
 .chip:active { transform: scale(.96); }
 
-/* Pantallas y entrada */
-.pantalla.entrar { animation: entrar .48s var(--curva) both; }
+/* Pantallas y entrada (sin opacity en el stagger del menú: axe mide contraste al cargar) */
+.pantalla.entrar { animation: entrar-pantalla .48s var(--curva) both; }
 .pantalla.entrar#juego { animation-name: entrar-juego; }
-@keyframes entrar { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes entrar { from { transform: translateY(14px); } to { transform: none; } }
+@keyframes entrar-pantalla { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes entrar-juego { from { opacity: 0; transform: scale(1.015); } to { opacity: 1; transform: none; } }
 .menu-cuerpo > * { animation: entrar .5s var(--curva) both; }
 .menu-cuerpo > :nth-child(1) { animation-delay: .05s; } .menu-cuerpo > :nth-child(2) { animation-delay: .1s; }
