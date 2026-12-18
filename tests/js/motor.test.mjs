@@ -9,22 +9,34 @@ import { RAIZ } from "./ayuda.mjs";
 const chart = (notas) => ({ titulo: "t", bpm: 120, velocidad: 1, notas, duracion: Math.max(...notas.map((n) => n.t + n.l)) });
 const n = (t, lane = 0, l = 0, lado = "jugador") => ({ t, lane, l, lado });
 
-test("las ventanas y puntos son los mismos del motor Python 3.0", () => {
-  const py = fs.readFileSync(path.join(RAIZ, "legacy/env/fnf_engine.py"), "utf8");
-  const v = (k) => Number(py.match(new RegExp(`^${k} = ([\\d.]+)`, "m"))[1]);
-  assert.equal(VENTANAS.sick, v("HIT_SICK"));
-  assert.equal(VENTANAS.good, v("HIT_GOOD"));
-  assert.equal(VENTANAS.bad, v("HIT_BAD"));
-  assert.equal(VENTANAS.miss, v("HIT_MISS"));
-  assert.equal(PUNTOS.sick, v("SCORE_SICK"));
-  assert.equal(PUNTOS.good, v("SCORE_GOOD"));
-  assert.equal(PUNTOS.bad, v("SCORE_BAD"));
-  assert.equal(PUNTOS.sustain, v("SCORE_SUSTAIN"));
-  assert.equal(VIDA.sick, v("HEALTH_SICK"));
-  assert.equal(VIDA.good, v("HEALTH_GOOD"));
-  assert.equal(VIDA.bad, v("HEALTH_BAD"));
-  assert.equal(VIDA.miss, v("HEALTH_MISS"));
-  assert.equal(VIDA.holdRoto, v("HEALTH_SUSTAIN_BREAK"));
+test("las ventanas y puntos coinciden con el núcleo Rust (fnf-motor)", () => {
+  const rs = fs.readFileSync(path.join(RAIZ, "motor/src/constantes.rs"), "utf8");
+  const bloque = (nombre) => {
+    const m = rs.match(new RegExp(`pub const ${nombre}:[^=]*=\\s*([\\s\\S]*?);`));
+    assert.ok(m, `falta const ${nombre} en constantes.rs`);
+    return m[1];
+  };
+  const campo = (texto, nombre) => {
+    const m = texto.match(new RegExp(`${nombre}:\\s*([\\d.]+)`));
+    assert.ok(m, `falta campo ${nombre}`);
+    return Number(m[1]);
+  };
+  const ventanas = bloque("VENTANAS");
+  const puntos = bloque("PUNTOS");
+  const vida = bloque("VIDA");
+  assert.equal(VENTANAS.sick, campo(ventanas, "sick"));
+  assert.equal(VENTANAS.good, campo(ventanas, "good"));
+  assert.equal(VENTANAS.bad, campo(ventanas, "bad"));
+  assert.equal(VENTANAS.miss, campo(ventanas, "miss"));
+  assert.equal(PUNTOS.sick, campo(puntos, "sick"));
+  assert.equal(PUNTOS.good, campo(puntos, "good"));
+  assert.equal(PUNTOS.bad, campo(puntos, "bad"));
+  assert.equal(PUNTOS.sustain, campo(puntos, "sustain"));
+  assert.equal(VIDA.sick, campo(vida, "sick"));
+  assert.equal(VIDA.good, campo(vida, "good"));
+  assert.equal(VIDA.bad, campo(vida, "bad"));
+  assert.equal(VIDA.miss, campo(vida, "miss"));
+  assert.equal(VIDA.holdRoto, campo(vida, "hold_roto"));
 });
 
 test("juzgar usa los bordes exactos", () => {
@@ -36,7 +48,7 @@ test("juzgar usa los bordes exactos", () => {
   assert.equal(juzgar(136), null);
 });
 
-test("pulsar a tiempo da sick y suma combo y puntos como el motor 3.0", () => {
+test("pulsar a tiempo da sick y suma combo y puntos", () => {
   const j = new Juego(chart([n(1000), n(1500, 1)]));
   assert.equal(j.presionar(0, 1010).juicio, "sick");
   assert.equal(j.puntos, 350 + 10);

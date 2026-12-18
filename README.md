@@ -122,9 +122,8 @@ fnf-agent/
 ├── agente/       # Relay + agentes de ejemplo (Python / JS)
 ├── desktop/      # Cápsula Tauri 2 (sirve web/ + relay)
 ├── mcp/          # Servidor MCP para asistentes
-├── tools/        # Generadores, benches de agentes
-├── tests/        # Pruebas JS / Python / e2e
-└── legacy/       # Motor Python v3 (histórico)
+├── tools/        # Generadores de canciones, benches de agentes
+└── tests/        # Pruebas JS / Python / e2e
 ```
 
 ## Para contribuidores
@@ -132,7 +131,7 @@ fnf-agent/
 ```sh
 npm ci
 npx playwright install chromium   # solo e2e
-./check.sh --quick                # JS + Python + legacy
+./check.sh --quick                # JS + Python (+ motor Rust si hay cargo)
 ./check.sh                        # + e2e
 cd motor && cargo test            # núcleo Rust
 ```
@@ -141,7 +140,7 @@ cd motor && cargo test            # núcleo Rust
 
 ## Reglas de juicio (contrato del engine)
 
-Ventanas fijas (alineadas entre Rust, JS y Python legacy):
+Ventanas fijas (alineadas entre Rust y el cliente JS de referencia):
 
 **Sick ≤ 45 ms · Good ≤ 90 · Bad ≤ 135 · Miss > 135** (hasta 180).
 

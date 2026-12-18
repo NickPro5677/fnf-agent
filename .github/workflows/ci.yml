@@ -23,9 +23,9 @@ jobs:
       - name: Instalar dependencias
         run: |
           npm ci
-          python -m pip install pytest pillow
+          python -m pip install pytest
           npx playwright install --with-deps chromium
-      - name: Todas las pruebas (JS, Python, legacy, e2e)
+      - name: Todas las pruebas (JS, Python, e2e)
         run: bash check.sh
       - name: Subir reportes si falla
         if: failure()

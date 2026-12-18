@@ -14,4 +14,4 @@
 | [protocolo.md](protocolo.md) | Protocolo v1 |
 | [crear-tu-agente.md](crear-tu-agente.md) | Guía para agentes que *juegan* |
 
-Capturas en [`img/`](img/). README principal: [../README.md](../README.md).
+Imágenes de referencia en [`img/`](img/). README principal: [../README.md](../README.md).
