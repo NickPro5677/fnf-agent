@@ -3,7 +3,7 @@
   "id": "primer-paso",
   "titulo": "Primer paso",
   "bpm": 100,
-  "color": "#7c5cff",
+  "color": "#ff9a1f",
   "notas": {
    "easy": 22,
    "normal": 34,
@@ -14,7 +14,7 @@
   "id": "luz-de-neon",
   "titulo": "Luz de neón",
   "bpm": 124,
-  "color": "#ff4fa3",
+  "color": "#ff6600",
   "notas": {
    "easy": 24,
    "normal": 35,

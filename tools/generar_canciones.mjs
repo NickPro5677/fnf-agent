@@ -9,9 +9,9 @@ const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "web",
 
 const CANCIONES = [
   { id: "primer-paso", titulo: "Primer paso", bpm: 100, compases: 16, semilla: 11, velocidad: [1.0, 1.1, 1.3],
-    musica: { raiz: 57, escala: [0, 2, 4, 5, 7, 9, 11], acordes: [0, 4, 5, 3], color: "#7c5cff" } },
+    musica: { raiz: 57, escala: [0, 2, 4, 5, 7, 9, 11], acordes: [0, 4, 5, 3], color: "#ff9a1f" } },
   { id: "luz-de-neon", titulo: "Luz de neón", bpm: 124, compases: 20, semilla: 23, velocidad: [1.1, 1.3, 1.6],
-    musica: { raiz: 52, escala: [0, 2, 3, 5, 7, 8, 10], acordes: [0, 5, 2, 6], color: "#ff4fa3" } },
+    musica: { raiz: 52, escala: [0, 2, 3, 5, 7, 8, 10], acordes: [0, 5, 2, 6], color: "#ff6600" } },
   { id: "turbo-cuantico", titulo: "Turbo cuántico", bpm: 150, compases: 24, semilla: 37, velocidad: [1.3, 1.6, 2.0],
     musica: { raiz: 50, escala: [0, 2, 3, 5, 7, 9, 10], acordes: [0, 3, 4, 0], color: "#25c2a0" } },
 ];

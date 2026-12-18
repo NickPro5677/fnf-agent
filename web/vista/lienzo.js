@@ -112,7 +112,7 @@ export class Lienzo {
       if (brillo) { c.shadowColor = COLORES[lane]; c.shadowBlur = tam * 0.28; }
       flecha(c, m, m, tam, lane, COLORES[lane], null);
       c.shadowBlur = 0;
-      flecha(c, m, m, tam, lane, null, "#0b0820", Math.max(2, tam * 0.045));
+      flecha(c, m, m, tam, lane, null, "#0a0a0a", Math.max(2, tam * 0.045));
       // reflejo suave
       c.globalAlpha = 0.28;
       flecha(c, m, m - tam * 0.06, tam * 0.55, lane, "#ffffff", null);
@@ -149,10 +149,10 @@ export class Lienzo {
     c.globalAlpha = 0.2; radial(c); c.globalAlpha = 1;
     if (g.rival) {
       const r0 = g.rival[0] - g.anchoR / 2, r1 = g.rival[3] + g.anchoR / 2;
-      c.fillStyle = "#0b082066"; c.fillRect(r0, 0, r1 - r0, H);
+      c.fillStyle = "#0a0a0a66"; c.fillRect(r0, 0, r1 - r0, H);
     }
     const ancho = g.ancho, x0 = g.jugador[0] - ancho / 2, x1 = g.jugador[3] + ancho / 2;
-    c.fillStyle = "#0b082099"; c.fillRect(x0, 0, x1 - x0, H);
+    c.fillStyle = "#0a0a0a99"; c.fillRect(x0, 0, x1 - x0, H);
     for (let lane = 0; lane < 4; lane++) { c.fillStyle = COLORES[lane] + "12"; c.fillRect(g.jugador[lane] - ancho * 0.46, 0, ancho * 0.92, H); }
     c.fillStyle = "#ffffff10"; c.fillRect(x0, 0, 1, H); c.fillRect(x1 - 1, 0, 1, H);
     const [luz, cl] = lienzo();
@@ -162,7 +162,7 @@ export class Lienzo {
   }
 
   dibujar(juego, t, opts = {}) {
-    const { velocidad = 1, bpm = 120, color = "#7c5cff", mostrarIA = false, reserva = 0, zona = 0, verZonas = false, menosEfectos = false, pulsadas = null, opacidad = 0.6 } = opts;
+    const { velocidad = 1, bpm = 120, color = "#ff6600", mostrarIA = false, reserva = 0, zona = 0, verZonas = false, menosEfectos = false, pulsadas = null, opacidad = 0.6 } = opts;
     this.opts = opts;
     this.ajustar();
     const { c, W, H, dpr } = this;
@@ -319,7 +319,7 @@ export class Lienzo {
         c.textAlign = "center";
         c.font = `700 ${tamF}px ${FUENTE}`;
         c.lineJoin = "round";
-        c.lineWidth = 7; c.strokeStyle = "#0b0820"; c.strokeText(e.texto, cx, y);
+        c.lineWidth = 7; c.strokeStyle = "#0a0a0a"; c.strokeText(e.texto, cx, y);
         c.fillStyle = e.color; c.fillText(e.texto, cx, y);
         if (e.combo >= 5) {
           const hito = e.combo % 25 === 0;
@@ -346,12 +346,12 @@ export class Lienzo {
 
     // barra de vida (arriba con downscroll, para no tapar los receptores)
     const bw = Math.min(520, W * 0.8), bx = (W - bw) / 2, by = g.downscroll ? 14 : H - 26;
-    c.fillStyle = "#0b0820"; c.beginPath(); (c.roundRect ? c.roundRect(bx - 3, by - 3, bw + 6, 18, 9) : c.rect(bx - 3, by - 3, bw + 6, 18)); c.fill();
+    c.fillStyle = "#0a0a0a"; c.beginPath(); (c.roundRect ? c.roundRect(bx - 3, by - 3, bw + 6, 18, 9) : c.rect(bx - 3, by - 3, bw + 6, 18)); c.fill();
     c.fillStyle = "#ff5c7a"; c.fillRect(bx, by, bw, 12);
     c.fillStyle = "#3ef08a"; c.fillRect(bx + bw * (1 - juego.vida), by, bw * juego.vida, 12);
     const ix = bx + bw * (1 - juego.vida);
     c.fillStyle = "#fff"; c.beginPath(); c.arc(ix, by + 6, 11, 0, Math.PI * 2); c.fill();
-    c.fillStyle = "#0b0820"; c.font = "700 12px system-ui"; c.textAlign = "center"; c.fillText("♥", ix, by + 10);
+    c.fillStyle = "#0a0a0a"; c.font = "700 12px system-ui"; c.textAlign = "center"; c.fillText("♥", ix, by + 10);
     if (opts.errores) this._errores(opts.errores, bx, bw, g.downscroll ? by + 26 : by - 62);
   }
 
@@ -359,7 +359,7 @@ export class Lienzo {
   _errores(errores, bx, bw, y0) {
     const { c } = this;
     const w = Math.min(220, bw * 0.6), h = 48, x0 = bx + (bw - w) / 2, mid = y0 + h / 2;
-    c.fillStyle = "#0b0820cc"; c.fillRect(x0, y0, w, h);
+    c.fillStyle = "#0a0a0acc"; c.fillRect(x0, y0, w, h);
     c.fillStyle = "#6ef3ff22"; c.fillRect(x0, mid - (45 / 180) * (h / 2), w, (90 / 180) * (h / 2));
     c.fillStyle = "#ffffff55"; c.fillRect(x0, mid, w, 1);
     const ult = errores.slice(-40), paso = w / 40;
