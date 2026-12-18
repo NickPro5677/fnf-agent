@@ -57,7 +57,18 @@ function pintarCanciones() {
     b.innerHTML = `<b></b><small></small>`;
     b.querySelector("b").textContent = it.titulo;
     b.querySelector("small").textContent = it.info;
-    b.addEventListener("click", () => { seleccion = it.id; guardar(); pintarCanciones(); });
+    b.addEventListener("click", () => {
+      const cambio = seleccion !== it.id;
+      seleccion = it.id;
+      guardar();
+      pintarCanciones();
+      const sel = cont.querySelector(`[data-id="${CSS.escape(it.id)}"]`);
+      if (sel && cambio) {
+        sel.classList.add("pulso");
+        sel.addEventListener("animationend", () => sel.classList.remove("pulso"), { once: true });
+        sel.scrollIntoView({ block: "nearest", behavior: motionOk() ? "smooth" : "auto" });
+      }
+    });
     cont.append(b);
   }
 }
@@ -247,10 +258,27 @@ function leerPersonalizado() {
 
 const tipoJugador = () => document.querySelector("input[name=jugador]:checked").value;
 
+function motionOk() {
+  return !$("body").classList.contains("menos-efectos") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function revelar(el) {
+  if (!el || el.classList.contains("oculto") || !motionOk()) return;
+  el.classList.remove("revelar");
+  void el.offsetWidth;
+  el.classList.add("revelar");
+  el.addEventListener("animationend", () => el.classList.remove("revelar"), { once: true });
+}
+
 function actualizarOpciones() {
   const t = tipoJugador();
-  $("#op-humanizado").classList.toggle("oculto", t !== "humanizado");
-  $("#op-remoto").classList.toggle("oculto", t !== "remoto");
+  const hum = $("#op-humanizado"), rem = $("#op-remoto");
+  const humAntes = !hum.classList.contains("oculto");
+  const remAntes = !rem.classList.contains("oculto");
+  hum.classList.toggle("oculto", t !== "humanizado");
+  rem.classList.toggle("oculto", t !== "remoto");
+  if (t === "humanizado" && !humAntes) revelar(hum);
+  if (t === "remoto" && !remAntes) revelar(rem);
   $("#op-personalizado").classList.toggle("oculto", $("#perfil").value !== "personalizado");
   $("#perfil-desc").textContent = traducir("d-" + $("#perfil").value);
   $("#semilla").value = $("#semilla").value.replace(/\D/g, "");
@@ -518,14 +546,36 @@ function bucle() {
     marcas: jugador.marcas?.(), errores: jugador.tipo === "bot" ? partida.tiempos : null });
   contarCuadro();
   const r = juego.resumen();
-  pon("#hud-puntos", r.puntos.toLocaleString(idioma()));
+  const comboAntes = partida.comboVisto ?? 0;
+  const fallosAntes = partida.fallosVistos ?? 0;
+  pon("#hud-puntos", r.puntos.toLocaleString(idioma()), r.puntos !== (partida.puntosVistos ?? 0) ? "hud-pop" : null);
   pon("#hud-precision", `${(r.precision * 100).toFixed(1)} %`);
-  pon("#hud-combo", r.combo);
-  pon("#hud-fallos", r.juicios.miss);
+  const comboCls = r.combo > comboAntes ? (r.combo >= 10 && r.combo % 10 === 0 ? "hud-combo" : "hud-pop") : null;
+  pon("#hud-combo", r.combo, comboCls);
+  pon("#hud-fallos", r.juicios.miss, r.juicios.miss > fallosAntes ? "hud-miss" : null);
+  if (r.combo >= 25 && r.combo > comboAntes && r.combo % 25 === 0) {
+    const hud = $(".hud");
+    hud.classList.add("combo-hito");
+    clearTimeout(partida.hitoTimer);
+    partida.hitoTimer = setTimeout(() => hud.classList.remove("combo-hito"), 480);
+  }
+  partida.puntosVistos = r.puntos;
+  partida.comboVisto = r.combo;
+  partida.fallosVistos = r.juicios.miss;
   partida.raf = requestAnimationFrame(bucle);
 }
 
-function pon(sel, v) { const el = $(sel); const s = String(v); if (el.textContent !== s) el.textContent = s; }
+function pon(sel, v, anim) {
+  const el = $(sel);
+  const s = String(v);
+  if (el.textContent === s) return;
+  el.textContent = s;
+  if (!anim || !motionOk()) return;
+  el.classList.remove("hud-pop", "hud-miss", "hud-combo");
+  void el.offsetWidth;
+  el.classList.add(anim);
+  el.addEventListener("animationend", () => el.classList.remove(anim), { once: true });
+}
 
 function terminar(mostrar) {
   if (!partida) return;
@@ -537,20 +587,45 @@ function terminar(mostrar) {
   if (mostrar) {
     $("#res-titulo").textContent = r.resultado === "victoria" ? traducir("victoria") : traducir("derrota");
     $("#res-letra").textContent = r.letra;
-    $("#res-puntos").textContent = r.puntos.toLocaleString(idioma());
-    $("#res-precision").textContent = `${(r.precision * 100).toFixed(2)} %`;
-    $("#res-combo").textContent = `${r.comboMax}${r.fullCombo ? " FC" : ""}`;
-    for (const k of ["sick", "good", "bad", "miss"]) $(`#res-${k}`).textContent = r.juicios[k];
+    $("#res-puntos").textContent = "0";
+    $("#res-precision").textContent = "0 %";
+    $("#res-combo").textContent = "0";
+    for (const k of ["sick", "good", "bad", "miss"]) $(`#res-${k}`).textContent = "0";
     pintarDonut(r.juicios);
     pintarGrafica(partida.tiempos, partida.juego.notas.at(-1)?.t || 1);
     pintarHistograma(partida.tiempos);
     compararConBot(r);
     $("#res-quien").textContent = `${traducir("jugo")}: ${quien} · ${partida.chart.titulo} (${partida.chart.dificultad})`;
     $("#resultados").showModal();
+    animarResultados(r);
   }
   window.__fnf.ultimo = { ...r, jugador: quien, cancion: partida.id };
   if (!mostrar) partida = null;
   else partida.terminada = true;
+}
+
+function animarResultados(r) {
+  const fin = () => {
+    $("#res-puntos").textContent = r.puntos.toLocaleString(idioma());
+    $("#res-precision").textContent = `${(r.precision * 100).toFixed(2)} %`;
+    $("#res-combo").textContent = `${r.comboMax}${r.fullCombo ? " FC" : ""}`;
+    for (const k of ["sick", "good", "bad", "miss"]) $(`#res-${k}`).textContent = r.juicios[k];
+  };
+  if (!motionOk()) { fin(); return; }
+  const t0 = performance.now();
+  const dur = 700;
+  const tick = (ahora) => {
+    if (!$("#resultados").open) return;
+    const p = Math.min(1, (ahora - t0) / dur);
+    const e = 1 - (1 - p) ** 3;
+    $("#res-puntos").textContent = Math.round(r.puntos * e).toLocaleString(idioma());
+    $("#res-precision").textContent = `${(r.precision * 100 * e).toFixed(2)} %`;
+    $("#res-combo").textContent = String(Math.round(r.comboMax * e));
+    for (const k of ["sick", "good", "bad", "miss"]) $(`#res-${k}`).textContent = String(Math.round(r.juicios[k] * e));
+    if (p < 1) requestAnimationFrame(tick);
+    else fin();
+  };
+  requestAnimationFrame(tick);
 }
 
 // Anillo con el reparto de juicios.
