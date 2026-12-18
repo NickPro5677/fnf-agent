@@ -1,6 +1,6 @@
 # Banco de pruebas de agentes (`fnf-bench`)
 
-Harness local para medir bots e IAs **sin tocar Ajustes a mano**. Orquesta lo que ya existe (`simular()`, relay, Playwright); **no** duplica el motor ni cambia ventanas Sick/Good/Bad/Miss.
+Harness local para medir bots e IAs **sin tocar Ajustes a mano**. Pieza clave del enfoque determinista del engine: métricas, trazas y umbrales (`--min-sick`). Orquesta lo que ya existe (`simular()`, relay, Playwright); **no** duplica el juez ni cambia ventanas Sick/Good/Bad/Miss (contrato: crate `fnf-motor`).
 
 English: see [README.en.md](./README.en.md).
 

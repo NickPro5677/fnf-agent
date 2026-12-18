@@ -1,8 +1,11 @@
 //! # fnf-motor
 //!
-//! Motor Rust dedicado a **sincronización musical** y **charteo** para FNF-Agent.
-//! Es la base para cargar y validar **canciones externas** (chart + audio + offset)
-//! sin acoplarse al render del navegador ni al relay.
+//! Núcleo Rust del **engine FNF-Agent**: sincronización musical, charteo y juicio
+//! determinista. Es la autoridad sobre el tiempo y el scoring; los clientes
+//! (web, Tauri, futuros runtimes) y los agentes deben alinearse con este crate.
+//!
+//! Sirve también para cargar y validar **canciones externas** (chart + audio +
+//! offset) sin acoplarse al render ni al relay.
 //!
 //! ## Módulos
 //!
@@ -10,7 +13,7 @@
 //! - [`sync`] — reloj musical, beats, cuantización y lookahead
 //! - [`juego`] — juez (sick/good/bad/miss), holds y resultado de partida
 //! - [`externo`] — manifest y validación de paquetes de canción externa
-//! - [`constantes`] — ventanas y puntuación alineadas con `web/motor/`
+//! - [`constantes`] — ventanas y puntuación del contrato del engine
 //!
 //! ## Ejemplo rápido
 //!

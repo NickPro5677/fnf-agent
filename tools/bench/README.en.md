@@ -1,6 +1,6 @@
 # Agent test bench (`fnf-bench`)
 
-Local harness to measure bots and external AIs **without opening game settings by hand**. It orchestrates what already exists (`simular()`, relay, Playwright); it does **not** duplicate the engine or change Sick/Good/Bad/Miss windows.
+Local harness to measure bots and external AIs **without opening game settings by hand**. Core to the engine’s deterministic approach: metrics, traces, and thresholds (`--min-sick`). It orchestrates what already exists (`simular()`, relay, Playwright); it does **not** duplicate the judge or change Sick/Good/Bad/Miss windows (contract: `fnf-motor` crate).
 
 Español: [README.md](./README.md).
 

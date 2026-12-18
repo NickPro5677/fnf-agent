@@ -1,5 +1,7 @@
 # Crea tu propia IA
 
+Guía del modo **jugar**: conectar un agente al cliente de referencia por el relay WebSocket. Para la visión del engine (agentes que también **crean** y **validan** mods), ver [vision.md](vision.md) y [roadmap.md](roadmap.md).
+
 Necesitas solo Python 3 o Node 22 (sin instalar nada más).
 
 ## Pasos
