@@ -22,3 +22,6 @@ test-results/
 # cápsula Tauri (desktop/)
 desktop/src-tauri/target/
 desktop/node_modules/
+
+# motor Rust (sync/chart)
+motor/target/

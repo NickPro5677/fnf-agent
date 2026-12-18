@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "meta": {
+    "id": "demo-externa",
+    "titulo": "Demo externa",
+    "artista": "FNF-Agent",
+    "licencia": "CC0-1.0",
+    "bpm": 120,
+    "color": "#25c2a0"
+  },
+  "chart": { "path": "chart.json" },
+  "audio": { "path": "audio/demo.ogg" },
+  "offset_ms": 0,
+  "dificultad_default": "normal",
+  "dificultades": ["easy", "normal", "hard"]
+}
